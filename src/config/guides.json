@@ -1,0 +1,1033 @@
+{
+ "_说明": "12-15 新手引导 + 新功能第一次引导（设计14）。main = 强制 8 段（lv 到了才开始；每段 steps 一小步一小步：t = 框的目标 id（界面 ui._hits 的 id，开发2 对齐），tap = 点了这个目标就算，ev = 这个事件发生就算（where 要对上），say = 稻草人骑士说的话（≤ 18 字），check = 额外条件，pause = 战斗里暂停等点）。事件可以跳步：后面某一步的事件先发生了，前面的点击步就跳过。features = 新功能第一次引导：on = 什么时候开始（feature 开放 / lv / loginDays / stage / pulls / res 第一次拿到 / ui 界面叫一下 / ev 事件），能跳过（不给奖励），v11 = V1.1 新功能（老玩家照样引导），used = 老档怎么看出用过（算看过）",
+ "main": [
+  {
+   "id": "plant",
+   "name": "种第一棵菜",
+   "lv": 1,
+   "reward": {
+    "diamond": 20
+   },
+   "steps": [
+    {
+     "say": [
+      "我是稻草人骑士，欢迎来到农场！",
+      "先种一棵小白菜吧。"
+     ]
+    },
+    {
+     "t": "plot_0",
+     "tap": true
+    },
+    {
+     "t": "seed_cabbage",
+     "tap": true
+    },
+    {
+     "t": "plantBtn",
+     "ev": "planted"
+    },
+    {
+     "t": "waterAll",
+     "ev": "watered",
+     "say": [
+      "浇浇水，长得快。"
+     ]
+    },
+    {
+     "t": "plot_0",
+     "ev": "harvested",
+     "say": [
+      "熟了，点它收菜。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plantAll",
+   "name": "种满",
+   "lv": 1,
+   "steps": [
+    {
+     "t": "plantAll",
+     "ev": "planted",
+     "check": "allPlanted",
+     "say": [
+      "把空地都种上。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "name": "交第一张单",
+   "lv": 1,
+   "reward": {
+    "diamond": 20
+   },
+   "steps": [
+    {
+     "say": [
+      "有人来下单了！"
+     ]
+    },
+    {
+     "t": "ordersBoard",
+     "tap": true
+    },
+    {
+     "t": "deliver",
+     "ev": "orderDone"
+    }
+   ]
+  },
+  {
+   "id": "house",
+   "name": "建小木屋",
+   "lv": 2,
+   "reward": {
+    "diamond": 20
+   },
+   "steps": [
+    {
+     "say": [
+      "人手不够，盖间小木屋。"
+     ]
+    },
+    {
+     "t": "buildBtn",
+     "tap": true
+    },
+    {
+     "t": "build_house",
+     "ev": "buildStart",
+     "where": {
+      "key": "house"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gacha",
+   "name": "第一次十连",
+   "lv": 3,
+   "steps": [
+    {
+     "say": [
+      "去酒馆招几个帮手！"
+     ]
+    },
+    {
+     "t": "tab_tavern",
+     "tap": true
+    },
+    {
+     "t": "pull10",
+     "ev": "gacha"
+    },
+    {
+     "t": "showOk",
+     "tap": true
+    }
+   ]
+  },
+  {
+   "id": "hero",
+   "name": "上阵",
+   "lv": 3,
+   "steps": [
+    {
+     "t": "tab_hero",
+     "tap": true,
+     "say": [
+      "看看新来的伙伴。"
+     ]
+    },
+    {
+     "t": "hero_scarecrow_knight",
+     "tap": true
+    },
+    {
+     "t": "lvUp",
+     "ev": "heroLv"
+    },
+    {
+     "t": "back",
+     "tap": true
+    }
+   ]
+  },
+  {
+   "id": "wild",
+   "name": "打第一关",
+   "lv": 5,
+   "reward": {
+    "diamond": 50
+   },
+   "steps": [
+    {
+     "say": [
+      "荒野里有怪，去打一关！"
+     ]
+    },
+    {
+     "t": "tab_wild",
+     "tap": true
+    },
+    {
+     "t": "formation",
+     "tap": true
+    },
+    {
+     "t": "autoTeam",
+     "ev": "team"
+    },
+    {
+     "t": "fight",
+     "ev": "battle"
+    },
+    {
+     "t": "ultBtn",
+     "tap": true,
+     "pause": true,
+     "say": [
+      "能量满了，放大招！"
+     ]
+    },
+    {
+     "t": "battleOk",
+     "tap": true
+    }
+   ]
+  },
+  {
+   "id": "idle",
+   "name": "领挂机",
+   "lv": 5,
+   "steps": [
+    {
+     "t": "idleBasket",
+     "tap": true,
+     "say": [
+      "打过的关会一直帮你挂机。"
+     ]
+    },
+    {
+     "t": "idleClaim",
+     "ev": "idleClaim"
+    }
+   ]
+  }
+ ],
+ "features": [
+  {
+   "id": "kitchen",
+   "name": "厨房 / 做菜",
+   "on": {
+    "feature": "kitchen"
+   },
+   "steps": [
+    {
+     "t": "buildBtn",
+     "tap": true
+    },
+    {
+     "t": "build_kitchen",
+     "ev": "built"
+    },
+    {
+     "t": "kitchen",
+     "tap": true
+    },
+    {
+     "t": "rc_stir_cabbage",
+     "tap": true
+    },
+    {
+     "t": "cook",
+     "ev": "cookStart"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "kitchen"
+  },
+  {
+   "id": "feed",
+   "name": "喂饭 / 摸摸头",
+   "on": {
+    "lv": 6
+   },
+   "steps": [
+    {
+     "t": "tab_hero",
+     "tap": true
+    },
+    {
+     "t": "feedSlot",
+     "ev": "heroFeed"
+    },
+    {
+     "t": "pet",
+     "ev": "heroPet"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "feed"
+  },
+  {
+   "id": "station",
+   "name": "驻场",
+   "on": {
+    "feature": "station"
+   },
+   "steps": [
+    {
+     "t": "stationSlot",
+     "tap": true
+    },
+    {
+     "t": "stationPick",
+     "ev": "station"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "station"
+  },
+  {
+   "id": "auto",
+   "name": "自动生产",
+   "on": {
+    "feature": "auto"
+   },
+   "steps": [
+    {
+     "t": "kitchen",
+     "tap": true
+    },
+    {
+     "t": "autoToggle",
+     "ev": "auto"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "auto"
+  },
+  {
+   "id": "aura",
+   "name": "羁绊",
+   "on": {
+    "feature": "aura"
+   },
+   "steps": [
+    {
+     "t": "formation",
+     "tap": true
+    },
+    {
+     "t": "auraBadge",
+     "tap": true
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "lv"
+  },
+  {
+   "id": "signin",
+   "name": "七日登录",
+   "on": {
+    "loginDays": 2
+   },
+   "steps": [
+    {
+     "t": "signinBtn",
+     "tap": true
+    },
+    {
+     "t": "signinClaim",
+     "ev": "signin"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "signin"
+  },
+  {
+   "id": "daily",
+   "name": "每日任务",
+   "on": {
+    "feature": "daily"
+   },
+   "steps": [
+    {
+     "t": "dailyBtn",
+     "tap": true
+    },
+    {
+     "t": "dailyBox",
+     "tap": true
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "lv"
+  },
+  {
+   "id": "friends",
+   "name": "好友 / 串门",
+   "on": {
+    "feature": "friends"
+   },
+   "steps": [
+    {
+     "t": "tab_friends",
+     "tap": true
+    },
+    {
+     "t": "tab_neighbors",
+     "tap": true
+    },
+    {
+     "t": "visitGo",
+     "ev": "visitStart"
+    },
+    {
+     "t": "waterAll",
+     "ev": "visitAct"
+    }
+   ],
+   "reward": {
+    "diamond": 30
+   },
+   "used": "visit"
+  },
+  {
+   "id": "assist",
+   "name": "助战",
+   "on": {
+    "feature": "assist"
+   },
+   "steps": [
+    {
+     "t": "formation",
+     "tap": true
+    },
+    {
+     "t": "assistRow",
+     "ev": "assistUsed"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "lv"
+  },
+  {
+   "id": "guard",
+   "name": "守护兽",
+   "on": {
+    "feature": "guard"
+   },
+   "steps": [
+    {
+     "t": "pen",
+     "tap": true
+    },
+    {
+     "t": "penGuard",
+     "tap": true
+    },
+    {
+     "t": "gOn",
+     "ev": "guardOn"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "guard"
+  },
+  {
+   "id": "arena",
+   "name": "竞技场",
+   "on": {
+    "feature": "arena"
+   },
+   "steps": [
+    {
+     "t": "toArena",
+     "tap": true
+    },
+    {
+     "t": "arenaDef",
+     "tap": true
+    },
+    {
+     "t": "arenaFight",
+     "ev": "arenaFight"
+    }
+   ],
+   "reward": {
+    "diamond": 30
+   },
+   "v11": true
+  },
+  {
+   "id": "trial",
+   "name": "试炼",
+   "on": {
+    "feature": "trial"
+   },
+   "steps": [
+    {
+     "t": "toTrial",
+     "tap": true
+    },
+    {
+     "t": "trialPick",
+     "tap": true
+    },
+    {
+     "t": "trialFight",
+     "ev": "trial"
+    }
+   ],
+   "reward": {
+    "diamond": 30
+   },
+   "v11": true
+  },
+  {
+   "id": "pond",
+   "name": "鱼塘",
+   "on": {
+    "feature": "pond"
+   },
+   "steps": [
+    {
+     "t": "pond",
+     "tap": true
+    },
+    {
+     "t": "pondCollect",
+     "ev": "pondCollect"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "exped",
+   "name": "远征",
+   "on": {
+    "feature": "expedition"
+   },
+   "steps": [
+    {
+     "t": "toExped",
+     "tap": true
+    },
+    {
+     "t": "expedPick",
+     "tap": true
+    },
+    {
+     "t": "expedGo",
+     "ev": "expedSend"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "exped"
+  },
+  {
+   "id": "world",
+   "name": "世界 + 联盟",
+   "on": {
+    "feature": "alliance"
+   },
+   "steps": [
+    {
+     "t": "tab_world",
+     "tap": true
+    },
+    {
+     "t": "toAlliance",
+     "tap": true
+    },
+    {
+     "t": "donate",
+     "ev": "allianceDonate"
+    }
+   ],
+   "reward": {
+    "diamond": 30
+   },
+   "used": "alliance"
+  },
+  {
+   "id": "wboss",
+   "name": "世界 BOSS",
+   "on": {
+    "feature": "wboss"
+   },
+   "steps": [
+    {
+     "t": "toWboss",
+     "tap": true
+    },
+    {
+     "t": "wbossFight",
+     "ev": "wboss"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "wboss"
+  },
+  {
+   "id": "citywar",
+   "name": "城战",
+   "on": {
+    "feature": "citywar"
+   },
+   "steps": [
+    {
+     "t": "toCity",
+     "tap": true
+    },
+    {
+     "t": "siegeGo",
+     "ev": "siege"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "citywar"
+  },
+  {
+   "id": "land",
+   "name": "资源地",
+   "on": {
+    "feature": "wboss"
+   },
+   "steps": [
+    {
+     "t": "toLand",
+     "tap": true
+    },
+    {
+     "t": "landGo",
+     "ev": "landFight"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "mob",
+   "name": "荒地野怪",
+   "on": {
+    "feature": "wboss"
+   },
+   "steps": [
+    {
+     "t": "toMob",
+     "tap": true
+    },
+    {
+     "t": "mobGo",
+     "ev": "mobFight"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "cart",
+   "name": "拾荒车",
+   "on": {
+    "feature": "cart"
+   },
+   "steps": [
+    {
+     "t": "cart",
+     "tap": true
+    },
+    {
+     "t": "cartSend",
+     "ev": "cartSend"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "equip",
+   "name": "装备",
+   "on": {
+    "feature": "equip"
+   },
+   "steps": [
+    {
+     "t": "tab_hero",
+     "tap": true
+    },
+    {
+     "t": "heroTab_gear",
+     "tap": true
+    },
+    {
+     "t": "autoEquip",
+     "ev": "equipOn"
+    },
+    {
+     "t": "enh1",
+     "ev": "enhance"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "equip"
+  },
+  {
+   "id": "workshop",
+   "name": "加工坊",
+   "on": {
+    "feature": "workshop"
+   },
+   "steps": [
+    {
+     "t": "buildBtn",
+     "tap": true
+    },
+    {
+     "t": "wsBuild",
+     "ev": "buildStart"
+    },
+    {
+     "t": "wsMake",
+     "ev": "wsStart"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "used": "workshop"
+  },
+  {
+   "id": "tree",
+   "name": "果树",
+   "on": {
+    "feature": "tree"
+   },
+   "steps": [
+    {
+     "t": "plot_0",
+     "tap": true
+    },
+    {
+     "t": "seedTab_tree",
+     "tap": true
+    },
+    {
+     "t": "plantBtn",
+     "ev": "treePlanted"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "relic",
+   "name": "藏品",
+   "on": {
+    "feature": "relic"
+   },
+   "steps": [
+    {
+     "t": "toRelic",
+     "tap": true
+    },
+    {
+     "t": "relic_0",
+     "tap": true
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "farmhouse",
+   "name": "农舍科技",
+   "on": {
+    "feature": "farmhouse"
+   },
+   "steps": [
+    {
+     "t": "buildBtn",
+     "tap": true
+    },
+    {
+     "t": "build_farmhouse",
+     "ev": "buildStart"
+    },
+    {
+     "t": "toTech",
+     "tap": true
+    },
+    {
+     "t": "techUp",
+     "ev": "techUp"
+    }
+   ],
+   "reward": {
+    "diamond": 30
+   },
+   "v11": true
+  },
+  {
+   "id": "core",
+   "name": "核芯",
+   "on": {
+    "feature": "core"
+   },
+   "steps": [
+    {
+     "t": "tab_hero",
+     "tap": true
+    },
+    {
+     "t": "coreSlot",
+     "tap": true
+    },
+    {
+     "t": "coreSynth",
+     "ev": "coreNew"
+    },
+    {
+     "t": "coreOn",
+     "ev": "coreOn"
+    }
+   ],
+   "reward": {
+    "diamond": 30
+   },
+   "v11": true
+  },
+  {
+   "id": "sw",
+   "name": "专武",
+   "on": {
+    "feature": "sw"
+   },
+   "steps": [
+    {
+     "t": "tab_hero",
+     "tap": true
+    },
+    {
+     "t": "swTab",
+     "tap": true
+    },
+    {
+     "t": "swUp",
+     "ev": "swUp"
+    }
+   ],
+   "reward": {
+    "diamond": 30
+   },
+   "v11": true
+  },
+  {
+   "id": "stageMs",
+   "name": "闯关达标",
+   "on": {
+    "stage": 10
+   },
+   "steps": [
+    {
+     "t": "tab_wild",
+     "tap": true
+    },
+    {
+     "t": "msBtn",
+     "tap": true
+    },
+    {
+     "t": "msClaim",
+     "ev": "stageMs"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "wish",
+   "name": "心愿单",
+   "on": {
+    "pulls": 100
+   },
+   "steps": [
+    {
+     "t": "tab_tavern",
+     "tap": true
+    },
+    {
+     "t": "wishBtn",
+     "tap": true
+    },
+    {
+     "t": "wishPick",
+     "ev": "wishSet"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "shardS",
+   "name": "万能碎片",
+   "on": {
+    "res": "shard.S"
+   },
+   "steps": [
+    {
+     "t": "starUp",
+     "tap": true
+    }
+   ],
+   "v11": true
+  },
+  {
+   "id": "uproot",
+   "name": "铲掉",
+   "on": {
+    "ui": "uproot"
+   },
+   "steps": [
+    {
+     "t": "uprootBtn",
+     "tap": true
+    }
+   ],
+   "v11": true
+  },
+  {
+   "id": "buildWait",
+   "name": "建造时间 / 沙漏",
+   "on": {
+    "ev": "buildStart",
+    "where": {
+     "kind": "up"
+    }
+   },
+   "steps": [
+    {
+     "t": "buildingUp",
+     "tap": true
+    },
+    {
+     "t": "speedHourglass",
+     "ev": "buildSpeed"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "shop",
+   "name": "商城",
+   "on": {
+    "ui": "shop"
+   },
+   "steps": [
+    {
+     "t": "shopTab",
+     "tap": true
+    },
+    {
+     "t": "myRequests",
+     "tap": true
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "mail",
+   "name": "邮箱",
+   "on": {
+    "ev": "mailNew"
+   },
+   "steps": [
+    {
+     "t": "mailBtn",
+     "tap": true
+    },
+    {
+     "t": "mailClaim",
+     "ev": "mailClaim"
+    }
+   ],
+   "reward": {
+    "diamond": 20
+   },
+   "v11": true
+  },
+  {
+   "id": "season",
+   "name": "赛季",
+   "on": {
+    "ev": "seasonEnd"
+   },
+   "steps": [
+    {
+     "t": "seasonPanel",
+     "tap": true
+    },
+    {
+     "t": "seasonClaim",
+     "ev": "mailClaim"
+    }
+   ],
+   "v11": true
+  }
+ ]
+}

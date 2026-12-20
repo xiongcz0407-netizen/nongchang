@@ -1,0 +1,186 @@
+{
+ "_说明": "7-05 加工坊（设计08 第六节，18 级 workshop）+ 果园岛（第八节，20 级 orchard）。workshops：每栋 price 建造金币、workers 要几个空闲人口、lv 0～4：queue 排队格、timeMul 做的时间倍数、workersBack 升到这一级还回几个人（工人 −）、upgradePrice[lv] 升到下一级；recipes：out 出什么（goods 里的东西）、need 原料、time 秒。goods：加工品，sell 卖价、exp 订单经验（按原料）、feed: true 能喂英雄（好菜：饱食 +40、心情 +15）。orchard：果园岛 plots 起始几块、max 最多、soilPerPlot 扩第 n 块要几个沃土（n − start）、priceK 金币；trees：树苗价、unlock 等级、第一次结果要 firstH 小时，之后每 everyH 小时结 yield 个，攒着不收最多 keep 轮",
+ "workshops": {
+  "mill": {
+   "name": "磨坊",
+   "art": "bld.mill",
+   "price": 20000,
+   "workers": 3,
+   "recipes": [
+    {
+     "id": "flour",
+     "out": "flour",
+     "need": {
+      "wheat": 3
+     },
+     "time": 300,
+     "n": 1
+    }
+   ]
+  },
+  "cheese": {
+   "name": "奶酪坊",
+   "art": "bld.cheese",
+   "price": 25000,
+   "workers": 3,
+   "recipes": [
+    {
+     "id": "cheese",
+     "out": "cheese",
+     "need": {
+      "milk": 2
+     },
+     "time": 600,
+     "n": 1
+    }
+   ]
+  },
+  "jam": {
+   "name": "果酱坊",
+   "art": "bld.jam",
+   "price": 30000,
+   "workers": 3,
+   "recipes": [
+    {
+     "id": "jam_strawberry",
+     "out": "jam",
+     "n": 1,
+     "need": {
+      "strawberry": 3
+     },
+     "time": 480
+    },
+    {
+     "id": "jam_blueberry",
+     "out": "jam",
+     "n": 4,
+     "need": {
+      "blueberry": 1
+     },
+     "time": 480
+    },
+    {
+     "id": "jam_grape",
+     "out": "jam",
+     "n": 5,
+     "need": {
+      "grape": 1
+     },
+     "time": 480
+    }
+   ]
+  },
+  "dessert": {
+   "name": "甜品屋",
+   "art": "bld.dessert",
+   "price": 40000,
+   "workers": 3,
+   "recipes": [
+    {
+     "id": "bread",
+     "out": "bread",
+     "need": {
+      "flour": 2,
+      "egg": 1
+     },
+     "time": 900,
+     "n": 1
+    },
+    {
+     "id": "cake",
+     "out": "cake",
+     "need": {
+      "flour": 2,
+      "egg": 2,
+      "milk": 2
+     },
+     "time": 1500,
+     "n": 1
+    },
+    {
+     "id": "pie",
+     "out": "pie",
+     "need": {
+      "flour": 1,
+      "jam": 1,
+      "apple": 2
+     },
+     "time": 1200,
+     "n": 1
+    }
+   ]
+  }
+ },
+ "levels": {
+  "queue": [
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "timeMul": [
+   1,
+   0.92,
+   0.85,
+   0.78,
+   0.7
+  ],
+  "workersBack": [
+   0,
+   0,
+   1,
+   1,
+   2
+  ],
+  "upgradePrice": [
+   8000,
+   20000,
+   40000,
+   80000
+  ]
+ },
+ "goods": {
+  "flour": {
+   "name": "面粉",
+   "art": "item.flour",
+   "sell": 1781,
+   "exp": 2261
+  },
+  "cheese": {
+   "name": "奶酪",
+   "art": "item.cheese",
+   "sell": 84,
+   "exp": 72,
+   "feed": true
+  },
+  "jam": {
+   "name": "果酱",
+   "art": "item.jam",
+   "sell": 777,
+   "exp": 968,
+   "feed": true
+  },
+  "bread": {
+   "name": "面包",
+   "art": "item.bread",
+   "sell": 5004,
+   "exp": 5426,
+   "feed": true
+  },
+  "cake": {
+   "name": "蛋糕",
+   "art": "item.cake",
+   "sell": 5104,
+   "exp": 5426,
+   "feed": true
+  },
+  "pie": {
+   "name": "派",
+   "art": "item.pie",
+   "sell": 4001,
+   "exp": 3875,
+   "feed": true
+  }
+ }
+}

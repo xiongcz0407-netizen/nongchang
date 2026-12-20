@@ -1,0 +1,243 @@
+{
+ "_说明": "7-03 装备 + 徽章（设计08 第三、九节）。装备 3 格；名字按职业；品质 R / SR / SSR（base 乘 qMul）；词条 R 0 条、SR 1、SSR 2；强化 1～maxLv：每级主属性 +lvGrowth（按 1 级的值），花 金币 goldK × lv^goldPow + 铁矿 ceil(lv / ironEvery)；洗炼：花洗炼石 washCost[品质]，洗出一组新词条，选留旧的还是新的。装备箱开出：品质按 boxRates。徽章（20 级）：4 格，4 种，每星加 perStar；同种同星 3 个合成 +1 星（最高 maxStar）；词条按职业偏（验收 7-03）：affixes[].roles 里的职业出这条的权重 × roleWeight；洗炼按穿着的人的职业，没穿按装备自己的职业",
+ "equip": {
+  "openKey": "equip",
+  "slots": [
+   "armor",
+   "ranged",
+   "melee"
+  ],
+  "slotName": {
+   "armor": "护具",
+   "ranged": "远程",
+   "melee": "近战"
+  },
+  "names": {
+   "armor": {
+    "tank": "皮甲",
+    "warrior": "皮甲",
+    "archer": "草帽",
+    "mage": "草帽",
+    "healer": "围裙"
+   },
+   "melee": {
+    "tank": "钉耙",
+    "warrior": "镰刀",
+    "archer": "弹弓",
+    "mage": "法杖",
+    "healer": "锅铲"
+   },
+   "ranged": [
+    "弹弓",
+    "飞石索",
+    "竹弩"
+   ]
+  },
+  "base": {
+   "armor": {
+    "hp": 300,
+    "def": 15,
+    "res": 15
+   },
+   "ranged": {
+    "atk": 22,
+    "crit": 0.03,
+    "aspd": 0.04
+   },
+   "melee": {
+    "atk": 30,
+    "armorPen": 5,
+    "lifesteal": 0.02
+   }
+  },
+  "qMul": {
+   "B": 1.0,
+   "A": 1.4,
+   "S": 1.9,
+   "X": 2.6
+  },
+  "affixN": {
+   "B": 1,
+   "A": 2,
+   "S": 3,
+   "X": 4
+  },
+  "affixes": [
+   {
+    "stat": "atkPct",
+    "name": "攻击",
+    "min": 0.03,
+    "max": 0.08,
+    "roles": [
+     "warrior",
+     "archer",
+     "mage"
+    ]
+   },
+   {
+    "stat": "hpPct",
+    "name": "生命",
+    "min": 0.04,
+    "max": 0.1,
+    "roles": [
+     "tank",
+     "healer"
+    ]
+   },
+   {
+    "stat": "crit",
+    "name": "暴击",
+    "min": 0.02,
+    "max": 0.05,
+    "roles": [
+     "warrior",
+     "archer",
+     "mage"
+    ]
+   },
+   {
+    "stat": "spd",
+    "name": "速度",
+    "min": 3,
+    "max": 8,
+    "roles": [
+     "archer",
+     "mage",
+     "healer"
+    ]
+   },
+   {
+    "stat": "healPct",
+    "name": "治疗",
+    "min": 0.05,
+    "max": 0.12,
+    "roles": [
+     "healer"
+    ]
+   },
+   {
+    "stat": "armorPen",
+    "name": "护甲穿透",
+    "min": 4,
+    "max": 12,
+    "roles": [
+     "warrior",
+     "archer"
+    ],
+    "int": true
+   },
+   {
+    "stat": "lifesteal",
+    "name": "吸血",
+    "min": 0.02,
+    "max": 0.05,
+    "roles": [
+     "warrior",
+     "tank"
+    ]
+   },
+   {
+    "stat": "aspd",
+    "name": "攻速",
+    "min": 0.03,
+    "max": 0.08,
+    "roles": [
+     "archer",
+     "mage"
+    ]
+   }
+  ],
+  "affixQMul": {
+   "B": 1,
+   "A": 1,
+   "S": 1.3,
+   "X": 1.5
+  },
+  "maxLv": 100,
+  "lvGrowth": 0.06,
+  "goldK": 40,
+  "goldPow": 1.3,
+  "ironEvery": 5,
+  "washCost": {
+   "B": 1,
+   "A": 1,
+   "S": 2,
+   "X": 3
+  },
+  "boxRates": {
+   "S": 0.05,
+   "A": 0.25,
+   "B": 0.7
+  },
+  "roleWeight": 3,
+  "goldMulAfter": {
+   "lv": 50,
+   "mul": 2
+  },
+  "qName": {
+   "B": "史诗",
+   "A": "传说",
+   "S": "传说+",
+   "X": "红装"
+  },
+  "oldQ": {
+   "R": "B",
+   "SR": "A",
+   "SSR": "S"
+  },
+  "oldSlot": {
+   "weapon": "melee",
+   "charm": "ranged",
+   "armor": "armor"
+  },
+  "rateStats": [
+   "crit",
+   "aspd",
+   "lifesteal"
+  ],
+  "red": {
+   "fromQ": "S",
+   "minLv": 60,
+   "mat": 30
+  },
+  "_12_11": "12-11（设计12A 第七节 1）：格子改 护具（生命 / 护甲 / 抗性）、远程（弹弓：攻击 / 暴击 / 攻速）、近战（农具：攻击 / 护甲穿透 / 吸血）；品质 史诗 B → 传说 A → 传说+ S → 红装 X（主属性 ×1.0 / 1.4 / 1.9 / 2.6，词条 1 / 2 / 3 / 4）；红装只能升阶：传说+ 强化到 +60 + 红装材料 redMat ×30，强化等级保留、多 1 条词条。老档：武器 → 近战、饰品 → 远程，R / SR / SSR → 史诗 / 传说 / 传说+"
+ },
+ "badge": {
+  "openKey": "badge",
+  "slots": 4,
+  "kinds": [
+   {
+    "id": "brave",
+    "name": "勇气徽章",
+    "stat": "atkPct",
+    "perStar": 0.03,
+    "art": "icon.role.warrior"
+   },
+   {
+    "id": "tough",
+    "name": "坚韧徽章",
+    "stat": "hpPct",
+    "perStar": 0.04,
+    "art": "icon.role.tank"
+   },
+   {
+    "id": "guard",
+    "name": "守护徽章",
+    "stat": "defPct",
+    "perStar": 0.04,
+    "art": "icon.formation"
+   },
+   {
+    "id": "wind",
+    "name": "疾风徽章",
+    "stat": "spd",
+    "perStar": 3,
+    "art": "icon.role.archer"
+   }
+  ],
+  "maxStar": 5,
+  "merge": 3,
+  "idleChancePerH": 0.3,
+  "stageFirst": 1
+ }
+}

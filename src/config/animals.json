@@ -1,0 +1,228 @@
+{
+  "_说明": "7-04 动物 + 守护兽（设计08 第五节）。buildings：动物房子（16 级 animals）：price 建房金币；product 产什么（item 进仓库 / res 进资源）；min 一轮多少分钟；animals = 一开始几只、最多几只，animalPrice[i] = 买第 i+1 只的金币；一只吃 1 份饲料产 1 个。feedmill：饲料机，配方 need → out 份饲料，min 分钟，queue 排队格。guard：守护兽（18 级 guard）：每种房子有一只头领，建房就来，第一只 R；at 开战第几回合放第一次技能、every 之后每隔几回合；power = base × qMul × (1 + lvGrowth × (lv−1)) × (1 + 技能强度%)；升级喂饲料 feedPerLv × lv；满级 maxLv[q] 后进阶到下一品质花草料精华 ascend[q]；SR 起有词条 affixN，洗炼花草料精华 washCost",
+  "buildings": {
+    "coop": {
+      "name": "鸡舍",
+      "art": "bld.coop",
+      "price": 3000,
+      "product": {
+        "item": "egg"
+      },
+      "min": 20,
+      "animals": [
+        2,
+        4
+      ],
+      "animalPrice": [
+        0,
+        0,
+        1500,
+        3000
+      ],
+      "leader": "goose"
+    },
+    "barn": {
+      "name": "牛棚",
+      "art": "bld.barn",
+      "price": 6000,
+      "product": {
+        "item": "milk"
+      },
+      "min": 40,
+      "animals": [
+        2,
+        4
+      ],
+      "animalPrice": [
+        0,
+        0,
+        3000,
+        6000
+      ],
+      "leader": "ox"
+    },
+    "pigsty": {
+      "name": "猪圈",
+      "art": "bld.pigsty",
+      "price": 9000,
+      "product": {
+        "item": "meat"
+      },
+      "min": 60,
+      "animals": [
+        2,
+        4
+      ],
+      "animalPrice": [
+        0,
+        0,
+        4500,
+        9000
+      ],
+      "leader": "pig"
+    },
+    "kennel": {
+      "name": "狗窝",
+      "art": "bld.kennel",
+      "price": 12000,
+      "product": {
+        "res": "essence"
+      },
+      "min": 120,
+      "animals": [
+        2,
+        3
+      ],
+      "animalPrice": [
+        0,
+        0,
+        8000
+      ],
+      "leader": "dog"
+    }
+  },
+  "feedmill": {
+    "name": "饲料机",
+    "art": "bld.feedmill",
+    "price": 2000,
+    "queue": 3,
+    "recipes": [
+      {
+        "need": {
+          "corn": 1
+        },
+        "out": 4,
+        "min": 3
+      },
+      {
+        "need": {
+          "wheat": 2
+        },
+        "out": 4,
+        "min": 3
+      }
+    ]
+  },
+  "guard": {
+    "at": 2,
+    "every": 4,
+    "qMul": {
+      "R": 1,
+      "SR": 1.5,
+      "SSR": 2.2
+    },
+    "next": {
+      "R": "SR",
+      "SR": "SSR"
+    },
+    "maxLv": {
+      "R": 20,
+      "SR": 40,
+      "SSR": 60
+    },
+    "lvGrowth": 0.08,
+    "base": 60,
+    "feedPerLv": 5,
+    "ascend": {
+      "R": 10,
+      "SR": 30
+    },
+    "affixN": {
+      "R": 0,
+      "SR": 1,
+      "SSR": 2
+    },
+    "affixes": [
+      {
+        "stat": "powerPct",
+        "name": "技能强度",
+        "min": 0.1,
+        "max": 0.3
+      },
+      {
+        "stat": "teamAtkPct",
+        "name": "全队攻击",
+        "min": 0.03,
+        "max": 0.08
+      },
+      {
+        "stat": "teamHpPct",
+        "name": "全队生命",
+        "min": 0.04,
+        "max": 0.1
+      }
+    ],
+    "washCost": 2,
+    "list": {
+      "goose": {
+        "name": "大白鹅",
+        "art": "guard.goose",
+        "skill": {
+          "name": "鹅群护卫",
+          "effects": [
+            {
+              "type": "shield",
+              "target": "team",
+              "base": "atk",
+              "mul": 2.0
+            },
+            {
+              "type": "immune",
+              "target": "team",
+              "n": 1
+            }
+          ]
+        }
+      },
+      "ox": {
+        "name": "老黄牛",
+        "art": "guard.ox",
+        "skill": {
+          "name": "蛮牛冲撞",
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "frontRow",
+              "mul": 2.5
+            },
+            {
+              "type": "stun",
+              "chance": 1,
+              "turns": 1
+            }
+          ]
+        }
+      },
+      "pig": {
+        "name": "小黑猪",
+        "art": "guard.pig",
+        "skill": {
+          "name": "拱拱回血",
+          "effects": [
+            {
+              "type": "heal",
+              "target": "team",
+              "mul": 1.5
+            }
+          ]
+        }
+      },
+      "dog": {
+        "name": "牧羊犬",
+        "art": "guard.dog",
+        "skill": {
+          "name": "牧羊吠叫",
+          "effects": [
+            {
+              "type": "buff",
+              "target": "all",
+              "stat": "def",
+              "pct": -0.2,
+              "turns": 4
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+ "_说明": "12-13 商城（设计13 + 设计12A 第九节）：不真付钱，点买 = 发申请，Arvin 在 GM 页批了才通过邮箱发。items 一行一个商品：kind = diamond（首次双倍）/ first（首充，分 3 天领）/ card（月卡）/ pass（战令）/ gift（礼包，limit 限购：day / week / once / season）/ fund（成长基金）/ popup（弹窗礼包，when 触发、24 小时内有效）。每档都给 VIP 经验 = 元 × vipPerYuan",
+ "vipPerYuan": 10,
+ "items": [
+  {"id": "dm6", "tab": "diamond", "kind": "diamond", "name": "60 钻石", "price": 6, "give": {"diamond": 60}, "firstDouble": true, "art": "shop.dm6"},
+  {"id": "dm30", "tab": "diamond", "kind": "diamond", "name": "300 钻石", "price": 30, "give": {"diamond": 300}, "firstDouble": true, "art": "shop.dm30"},
+  {"id": "dm68", "tab": "diamond", "kind": "diamond", "name": "680 钻石", "price": 68, "give": {"diamond": 680}, "firstDouble": true, "art": "shop.dm68"},
+  {"id": "dm128", "tab": "diamond", "kind": "diamond", "name": "1280 钻石", "price": 128, "give": {"diamond": 1280}, "firstDouble": true, "art": "shop.dm128"},
+  {"id": "dm328", "tab": "diamond", "kind": "diamond", "name": "3280 钻石", "price": 328, "give": {"diamond": 3280}, "firstDouble": true, "art": "shop.dm328"},
+  {"id": "dm648", "tab": "diamond", "kind": "diamond", "name": "6480 钻石", "price": 648, "give": {"diamond": 6480}, "firstDouble": true, "art": "shop.dm648"},
+  {"id": "firstpay", "tab": "first", "kind": "first", "name": "首充", "price": 6, "limit": {"per": "once", "n": 1}, "days": [{"hero": "corn_gunner", "ticket": 10}, {"diamond": 200}, {"gold": 100000}], "art": "shop.firstpay"},
+  {"id": "card_small", "tab": "card", "kind": "card", "card": "small", "name": "小月卡", "price": 25, "now": {"diamond": 300}, "daily": {"diamond": 100}, "days": 30, "art": "card.month_small"},
+  {"id": "card_big", "tab": "card", "kind": "card", "card": "big", "name": "大月卡", "price": 68, "now": {"diamond": 680}, "daily": {"diamond": 150, "ticket": 1}, "days": 30, "art": "card.month_big"},
+  {"id": "pass", "tab": "pass", "kind": "pass", "name": "战令", "price": 68, "limit": {"per": "season", "n": 1}, "art": "icon.battlepass"},
+  {"id": "daily1", "tab": "gift", "kind": "gift", "name": "每日特惠 1 元", "price": 1, "limit": {"per": "day", "n": 1}, "give": {"ticket": 1, "diamond": 60}, "art": "icon.chest"},
+  {"id": "daily6", "tab": "gift", "kind": "gift", "name": "每日特惠 6 元", "price": 6, "limit": {"per": "day", "n": 1}, "give": {"ticket": 3, "enhStone": 50}, "art": "icon.chest"},
+  {"id": "daily12", "tab": "gift", "kind": "gift", "name": "每日特惠 12 元", "price": 12, "limit": {"per": "day", "n": 1}, "give": {"ticket": 5, "shard.S": 5}, "art": "icon.chest"},
+  {"id": "week30", "tab": "gift", "kind": "gift", "name": "每周特惠 30 元", "price": 30, "limit": {"per": "week", "n": 1}, "give": {"blueprint": 20, "hourglass": 60}, "art": "icon.chest.gold"},
+  {"id": "week68", "tab": "gift", "kind": "gift", "name": "每周特惠 68 元", "price": 68, "limit": {"per": "week", "n": 1}, "give": {"pickShardA": 20, "diamond": 300}, "art": "icon.chest.gold"},
+  {"id": "fund", "tab": "gift", "kind": "fund", "name": "成长基金", "price": 98, "limit": {"per": "once", "n": 1}, "fund": [[10, 500], [15, 800], [20, 1000], [25, 1200], [30, 1500], [35, 1800], [40, 3000]], "art": "icon.chest.gold"},
+  {"id": "pop_s", "tab": "gift", "kind": "popup", "when": "gotS", "name": "限时礼包", "price": 6, "limit": {"per": "once", "n": 1}, "give": {"shard.S": 5, "ticket": 2}, "hours": 24, "art": "icon.chest.gold"},
+  {"id": "pop_lose", "tab": "gift", "kind": "popup", "when": "stageLose", "name": "限时礼包", "price": 12, "limit": {"per": "once", "n": 1}, "give": {"heroexp": 100000, "enhStone": 100}, "hours": 24, "art": "icon.chest.gold"},
+  {"id": "pop_lv13", "tab": "gift", "kind": "popup", "when": "lv13", "name": "限时礼包", "price": 30, "limit": {"per": "once", "n": 1}, "give": {"diamond": 300, "ticket": 5}, "hours": 24, "art": "icon.chest.gold"},
+  {"id": "pop_lv16", "tab": "gift", "kind": "popup", "when": "lv16", "name": "限时礼包", "price": 68, "limit": {"per": "once", "n": 1}, "give": {"diamond": 680, "blueprint": 10}, "hours": 24, "art": "icon.chest.gold"},
+  {"id": "pop_lv23", "tab": "gift", "kind": "popup", "when": "lv23", "name": "限时礼包", "price": 68, "limit": {"per": "once", "n": 1}, "give": {"diamond": 680, "swMat": 10}, "hours": 24, "art": "icon.chest.gold"}
+ ],
+ "cards": {"small": {"idleBonus": 0.1, "quickFree": 1}, "big": {"idleMaxH": 3, "orderBonus": 10, "alchemyFree": 2}, "warnDays": 3},
+ "vip": {"exp": [60, 300, 1000, 2000, 5000, 10000, 20000, 35000, 60000, 100000, 150000, 250000], "alchemyEvery": 2, "quickAt": [3, 6, 9, 12], "trialAt": [4, 8, 12], "arenaTkAt": [5, 10], "arenaTk": 2, "buildAt": 7, "idlePerLv": 0.02, "gifts": [{"diamond": 100, "ticket": 1, "shard.S": 1}, {"diamond": 200, "ticket": 2, "shard.S": 2}, {"diamond": 300, "ticket": 3, "shard.S": 3}, {"diamond": 400, "ticket": 4, "shard.S": 4}, {"diamond": 500, "ticket": 5, "shard.S": 5}, {"diamond": 600, "ticket": 6, "shard.S": 6}, {"diamond": 700, "ticket": 7, "shard.S": 7}, {"diamond": 800, "ticket": 8, "shard.S": 8}, {"diamond": 900, "ticket": 9, "shard.S": 9}, {"diamond": 1000, "ticket": 10, "shard.S": 10}, {"diamond": 1100, "ticket": 11, "shard.S": 11}, {"diamond": 1200, "ticket": 12, "shard.S": 12, "pickX": 1}], "badge": "vip.badge."},
+ "pass": {"price": 68, "perLv": 100, "maxLv": 50, "exp": {"dailyAct": 1, "order": 2, "stage": 5}, "free": {"every": 5, "cycle": [{"diamond": 50}, {"hourglass": 10}, {"ticket": 1}]}, "paid": {"cycle": [{"diamond": 50}, {"shard.S": 2}, {"blueprint": 2}, {"enhStone": 30}], "special": {"25": {"pickS": 1}, "50": {"xShard": 30, "frame": "frame.pass"}}}},
+ "popup": {"perDay": 3},
+ "mail": {"keepDays": 30}
+}

@@ -1,0 +1,235 @@
+{
+ "_说明": "第四批（设计08）中期玩法。expedition = 7-02 远征；trial = 7-02 试炼塔。数是先定的一版，7-07 econsim 再调",
+ "expedition": {
+  "_说明": "派 1～maxHeroes 个英雄出去 hours 小时（选一个），出发扣每人 food[i] 饱食（不够不能去）；回来按「队伍战力倍数 × 小时 × longBonus」给 perHour 的东西，小数按机会给；倍数 = clamp(sqrt(战力 / powerRef), multMin, multMax)；slots：20 级起 2 队（expedition2）",
+  "hours": [
+   1,
+   4,
+   8
+  ],
+  "food": [
+   20,
+   40,
+   60
+  ],
+  "longBonus": [
+   1,
+   1.05,
+   1.15
+  ],
+  "maxHeroes": 5,
+  "powerRef": 3000,
+  "multMin": 0.5,
+  "multMax": 4,
+  "perHour": {
+   "gold": 300,
+   "heroexp": 1500,
+   "skillbook": 0.5,
+   "soil": 0.3,
+   "meat": 0.8,
+   "egg": 0.8,
+   "ticket": 0.08,
+   "washStone": 0.5,
+   "equip": 0.25
+  }
+ },
+ "trial": {
+  "_说明": "试炼塔（14 级）：每天 perDay 次（北京时间 0 点）；第 f 层 = enemies 个怪，等级 lv0 + lvStep × f，属性 × statMul；赢了到下一层；扫荡 = 直接拿已打过最高层的奖励（也用 1 次）；奖励英雄经验 = heroexp × growth^(f−1)，每 bookEvery 层首通再给技能书 books",
+  "perDay": 3,
+  "maxFloor": 60,
+  "enemies": 5,
+  "lv0": 8,
+  "lvStep": 3,
+  "statMul": 2.4,
+  "heroexp": 3000,
+  "growth": 1.1,
+  "bookEvery": 5,
+  "books": 5,
+  "monsters": [
+   "wither_tree",
+   "mud",
+   "crow",
+   "skel_scarecrow",
+   "slime"
+  ]
+ },
+ "trial3": {
+  "_说明": "12-10 试炼 3 副本（设计12A 第六节 1）：三个副本共用每天 perDay 次（北京时间 0 点），第 1 次免费、之后 cost 钻石；档 = 打到的关卡号 ÷ 10（最少 1），打一场：怪 = 档×10 关的怪 × mobMul，maxTime 秒里伤害 / 怪总血 → minMul～1.0 倍奖励、打光 allMul 倍；打过的档能扫荡（1.0 倍、也扣次数）。守护兽升级用饲料，「守护兽经验」按 guardExpPerFeed 换成饲料",
+  "perDay": 3,
+  "cost": [
+   0,
+   50,
+   100
+  ],
+  "mobMul": 1.1,
+  "maxTime": 30,
+  "minMul": 0.5,
+  "allMul": 1.2,
+  "guardExpPerFeed": 5,
+  "list": [
+   {
+    "id": "exp",
+    "name": "英雄经验",
+    "feature": "trial",
+    "art": "item.heroexp",
+    "idleH": 3,
+    "tierPct": 0.15
+   },
+   {
+    "id": "stone",
+    "name": "强化石",
+    "feature": "trialStone",
+    "art": "item.enhStone",
+    "enhStone": [
+     30,
+     8
+    ],
+    "iron": [
+     10,
+     3
+    ]
+   },
+   {
+    "id": "guard",
+    "name": "守护兽经验",
+    "feature": "trialGuard",
+    "art": "item.feed",
+    "guardExp": [
+     200,
+     60
+    ],
+    "feed": 20
+   }
+  ]
+ },
+ "arena": {
+  "_说明": "12-10 竞技场（设计12A 第六节 2）：13 级开。竞技券每 tkEveryH 小时 1 张、最多 tkMax；钻石买 buyCost 一张、每天 buyMax；对手每次 3 个、按积分 ±window 挑（真人防守阵容 + AI），刷新免费、cdS 秒冷却；开局 1000 分，赢 +15～30、输 −10～20（按对方比你高多少）；每天前 dailyCoinN 次给竞技币（赢 20 输 10）；北京时间 21 点按排名发奖（rank）；AI：pool 个，积分按种子散开、每天 aiDailyUp 分，强度 = 我的战力 × (1 + (对方分 − 我的分) ÷ powerPerScore)",
+  "start": 1000,
+  "tkEveryH": 2,
+  "tkMax": 10,
+  "buyCost": 50,
+  "buyMax": 5,
+  "opp": 3,
+  "window": 150,
+  "cdS": 5,
+  "win": [
+   15,
+   30
+  ],
+  "lose": [
+   10,
+   20
+  ],
+  "dailyCoinN": 10,
+  "coinWin": 20,
+  "coinLose": 10,
+  "settleH": 21,
+  "aiPool": 60,
+  "aiSpread": 300,
+  "aiDailyUp": 6,
+  "powerPerScore": 800,
+  "rank": [
+   [
+    1,
+    {
+     "diamond": 300,
+     "arenaCoin": 300
+    }
+   ],
+   [
+    3,
+    {
+     "diamond": 200,
+     "arenaCoin": 200
+    }
+   ],
+   [
+    10,
+    {
+     "diamond": 150,
+     "arenaCoin": 150
+    }
+   ],
+   [
+    50,
+    {
+     "diamond": 100,
+     "arenaCoin": 100
+    }
+   ],
+   [
+    999999,
+    {
+     "diamond": 50,
+     "arenaCoin": 50
+    }
+   ]
+  ],
+  "seasonKeep": 0.5,
+  "shop": [
+   {
+    "key": "ticket",
+    "name": "招募令",
+    "ticket": 1,
+    "price": 300,
+    "week": 5,
+    "art": "icon.ticket"
+   },
+   {
+    "key": "shardS",
+    "name": "万能碎片",
+    "res": "shard.S",
+    "n": 5,
+    "price": 800,
+    "week": 2,
+    "art": "item.shard.S"
+   },
+   {
+    "key": "shardPick",
+    "name": "传说碎片自选",
+    "pickQ": "A",
+    "n": 10,
+    "price": 1500,
+    "week": 1,
+    "art": "icon.soul"
+   },
+   {
+    "key": "blueprint",
+    "name": "蓝图",
+    "res": "blueprint",
+    "n": 5,
+    "price": 200,
+    "week": 5,
+    "art": "item.blueprint"
+   },
+   {
+    "key": "enhStone",
+    "name": "强化石",
+    "res": "enhStone",
+    "n": 50,
+    "price": 150,
+    "week": 10,
+    "art": "item.enhStone"
+   },
+   {
+    "key": "coreMat",
+    "name": "核芯材料",
+    "res": "coreMat",
+    "n": 10,
+    "price": 400,
+    "week": 3,
+    "art": "item.coreMat"
+   },
+   {
+    "key": "swMat",
+    "name": "专武材料",
+    "res": "swMat",
+    "n": 5,
+    "price": 500,
+    "week": 2,
+    "art": "icon.sw"
+   }
+  ],
+  "firstDiamond": 20
+ }
+}

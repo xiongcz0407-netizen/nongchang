@@ -1,0 +1,64 @@
+{
+ "_说明": "酒馆小卖部（3 级起，跟酒馆一起开）：每天北京时间 0 点刷新 4 格，每格每天限买 limit 次。soul 格每天随机一个史诗 / 传说英雄的碎片（12-06 星魂改叫碎片）。lv：几级起才列出来（验收 7-07：中期花金币的大头）",
+ "slots": [
+  {
+   "key": "skillbook",
+   "name": "技能书",
+   "res": "skillbook",
+   "n": 5,
+   "price": 500,
+   "limit": 3,
+   "art": "icon.skillbook"
+  },
+  {
+   "key": "heroexp",
+   "name": "英雄经验包",
+   "res": "heroexp",
+   "n": 1000,
+   "price": 300,
+   "limit": 5,
+   "art": "icon.heroexp"
+  },
+  {
+   "key": "soul",
+   "name": "碎片",
+   "soulOf": [
+    "B",
+    "A"
+   ],
+   "n": 5,
+   "price": 2000,
+   "limit": 2,
+   "art": "icon.soul"
+  },
+  {
+   "key": "ticket",
+   "name": "招募令",
+   "ticket": 1,
+   "n": 1,
+   "price": 3000,
+   "limit": 1,
+   "art": "icon.ticket"
+  },
+  {
+   "key": "iron",
+   "name": "铁矿",
+   "res": "iron",
+   "n": 20,
+   "price": 5000,
+   "limit": 3,
+   "lv": 12,
+   "art": "item.iron"
+  },
+  {
+   "key": "washStone",
+   "name": "洗炼石",
+   "res": "washStone",
+   "n": 5,
+   "price": 8000,
+   "limit": 2,
+   "lv": 12,
+   "art": "item.washStone"
+  }
+ ]
+}

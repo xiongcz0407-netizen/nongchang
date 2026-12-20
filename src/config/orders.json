@@ -1,0 +1,26 @@
+{
+  "_说明": "slotsByLv：到这一级同时几张单；kinds/qty：每张几种东西、每种几个；奖励 = 卖价合计 × goldMul、收获经验合计 × expMul（菜按原料算）；补单秒数；qtyBySec：每样个数上限 = min(6, max(1, round(qtyBySec ÷ 生长或做菜秒数)))；maxOrderSec：一张单的总时间上限（作物 个数×生长秒÷地块数 6，菜 个数×做菜秒），超了减个数；12-09：奖励 ×1.6（goldMul 1.5→2.4、expMul 4→6.4）；补单冷却和每天 40 单改在 home.json 的 orders，refillAfter* 不再用",
+  "slotsByLv": {
+    "1": 3,
+    "3": 4,
+    "5": 6,
+    "12": 7,
+    "18": 8
+  },
+  "kinds": {
+    "min": 1,
+    "max": 3
+  },
+  "qty": {
+    "min": 1,
+    "max": 6
+  },
+  "goldMul": 2.4,
+  "expMul": 39.59,
+  "refillAfterDeliverS": 30,
+  "refillAfterDiscardS": 60,
+  "faces": 6,
+  "qtyBySec": 150,
+  "maxOrderSec": 240,
+  "parallelPlots": 6
+}

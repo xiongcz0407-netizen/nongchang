@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="疯狂农场主">
+<meta name="theme-color" content="#2b2350">
+<title>疯狂农场主</title>
+<link rel="icon" href="data:,">
+<style>
+html, body { margin: 0; height: 100%; background: #14102a; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+#phone { position: relative; overflow: hidden; background: #2b2350; width: 100vw; height: 100vh; height: 100dvh; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px 40px rgba(0,0,0,.6); }
+#cv { display: block; position: absolute; left: 0; top: 0; }
+/* 加载页（1-05）：结构和样式都在这里，打开就出来，不等游戏代码 */
+#screen-loading { position: absolute; inset: 0; z-index: 50; color: #fff; text-align: center; transition: opacity .6s;
+  background: #5aa83c url(assets/bg/load.webp) center / cover no-repeat; } /* 13-06 加载页出图（开发1 并时换上） */
+#screen-loading.out { opacity: 0; pointer-events: none; }
+#screen-loading .bt-hill { display: none; position: absolute; left: -10%; right: -10%; top: 47%; height: 30%; border-radius: 50% 50% 0 0; background: #6cbf48; box-shadow: inset 0 10px 0 #84d35c; }
+#screen-loading .bt-name { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 15%); }
+#screen-loading .bt-name b { display: block; font-size: 46px; font-weight: 900; letter-spacing: 6px; color: #fff; -webkit-text-stroke: 2px #3b2a6b; text-shadow: 0 4px 0 #3b2a6b, 0 8px 18px rgba(40,20,80,.45); }
+#screen-loading .bt-sub { margin-top: 10px; font-size: 15px; letter-spacing: 4px; color: #3b2a6b; font-weight: 700; }
+#screen-loading .bt-low { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
+#screen-loading .bt-bar { margin: 0 auto; width: 72%; height: 16px; border-radius: 9px; background: #2b2350; border: 3px solid #fff; overflow: hidden; box-shadow: 0 3px 0 #3b2a6b; }
+#screen-loading .bt-fill { width: 0; height: 100%; background: linear-gradient(180deg, #ffe066, #ffb020); transition: width .2s; }
+#screen-loading .bt-txt { margin-top: 12px; font-size: 15px; font-weight: 700; text-shadow: 0 1px 3px #2b2350; }
+#screen-loading .bt-txt small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; opacity: .9; }
+#screen-loading .bt-go { display: none; margin: 0 auto; font-size: 26px; letter-spacing: 4px; font-weight: 900; color: #fff; -webkit-text-stroke: 1.5px #2b2350; paint-order: stroke fill; text-shadow: 0 3px 0 #2b2350, 0 0 12px rgba(43,35,80,.6); animation: btbreath 1.6s ease-in-out infinite; }
+#screen-loading.ready .bt-go { display: block; }
+#screen-loading.ready .bt-bar, #screen-loading.ready .bt-txt { display: none; }
+@keyframes btbreath { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.12) } }
+#screen-loading .load-ver { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); font-size: 11px; opacity: .7; }
+/* 卡片：照疯狂水世界面板（深蓝紫外框 + 紫标题条 + 浅紫内底） */
+#screen-loading .bt-card { display: none; position: absolute; left: 6%; right: 6%; top: 28%; padding: 0 0 14px; border-radius: 16px; background: #e9e4ff; border: 4px solid #2b2350; box-shadow: 0 6px 0 #2b2350, 0 10px 40px rgba(0,0,0,.4); text-align: left; color: #2b2350; overflow: hidden; }
+#screen-loading .bt-card.on { display: block; }
+#screen-loading .bt-card h4 { margin: 0 0 12px; padding: 10px 0; text-align: center; font-size: 19px; color: #fff; letter-spacing: 4px; background: linear-gradient(180deg, #8a6cff, #6a4ce0); border-bottom: 3px solid #2b2350; text-shadow: 0 2px 0 #3b2a6b; }
+#screen-loading .bt-card label { display: flex; align-items: center; margin: 10px 16px; font-size: 15px; font-weight: 700; }
+#screen-loading .bt-card label span { width: 4.2em; }
+#screen-loading .bt-card input { flex: 1; min-width: 0; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 2px solid #2b2350; background: #fff; color: #2b2350; }
+#screen-loading .bt-card p { margin: 6px 16px; font-size: 14px; line-height: 1.6; }
+#screen-loading .bt-card .bt-msg { min-height: 1.4em; color: #e03a3a; font-size: 13px; text-align: center; font-weight: 700; }
+#screen-loading .bt-card .note { font-size: 12px; opacity: .7; text-align: center; }
+#screen-loading .bt-card .row { text-align: center; margin-top: 4px; }
+#screen-loading button { font: inherit; font-size: 17px; font-weight: 900; padding: 9px 26px; margin: 0 6px; border-radius: 22px; border: 3px solid #2b2350; background: linear-gradient(180deg, #5ec8ff, #2f8cff); color: #fff; box-shadow: 0 3px 0 #2b2350; text-shadow: 0 1px 0 #1a4e9e; }
+#screen-loading button.g { background: linear-gradient(180deg, #ffe066, #ffb020); text-shadow: none; color: #5a3a00; }
+#screen-loading button:disabled { filter: grayscale(.8); }
+#nc-cloud { position: absolute; left: 50%; transform: translateX(-50%); top: 70px; z-index: 80; padding: 2px 10px; border-radius: 10px; background: rgba(43,35,80,.85); white-space: nowrap; font-size: 11px; color: #ffe066; pointer-events: none; }
+/* 调试面板（?debug） */
+.dbg-btn { position: absolute; left: 6px; top: 40%; z-index: 90; width: 34px; height: 34px; border-radius: 17px; border: 2px solid #fff; background: rgba(200,40,60,.85); color: #fff; font-size: 15px; font-weight: 700; }
+.dbg-panel { position: absolute; left: 6px; right: 6px; top: 12%; max-height: 70%; overflow: auto; z-index: 91; background: rgba(20,16,42,.95); color: #fff; border: 2px solid #8a6cff; border-radius: 12px; padding: 8px 10px; font-size: 13px; }
+.dbg-panel.hidden { display: none; }
+.dbg-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
+.dbg-info { opacity: .85; margin: 2px 0; }
+.dbg-title { margin: 8px 0 4px; color: #c9b8ff; font-weight: 700; }
+.dbg-panel button { font: inherit; margin: 2px 4px 2px 0; padding: 5px 10px; border-radius: 14px; border: 1px solid #8a6cff; background: #3a2f72; color: #fff; }
+.dbg-panel.mini { top: auto; bottom: 120px; max-height: none; padding: 4px 8px; }
+.dbg-panel.mini .dbg-info, .dbg-panel.mini .dbg-title, .dbg-panel.mini .dbg-group:not([data-g="时间"]) { display: none; }
+.dbg-panel.mini .dbg-head { margin-bottom: 2px; }
+.dbg-panel button.on { background: #2f8cff; border-color: #fff; }
+</style>
+</head>
+<body>
+<div id="phone">
+  <canvas id="cv"></canvas>
+  <div id="screen-loading">
+    <div class="bt-hill"></div>
+    <div class="bt-name"><b>疯狂农场主</b><div class="bt-sub">种地 · 做饭 · 养英雄</div></div>
+    <div class="bt-low">
+      <div class="bt-bar"><div class="bt-fill"></div></div>
+      <div class="bt-txt">翻土…</div>
+      <div class="bt-go">点一下，开始种地</div>
+    </div>
+    <div class="bt-card"></div>
+    <div class="load-ver"></div>
+  </div>
+  <div id="dbg"></div>
+</div>
+<script type="module" src="src/boot.js?v=110"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {"id": "stir_cabbage", "name": "炒青菜", "need": {"cabbage": 3}, "time": 30, "sell": 21, "exp": 22, "unlock": 4, "art": "dish.stir_cabbage"},
+  {"id": "cold_radish", "name": "凉拌萝卜", "need": {"radish": 2}, "time": 40, "sell": 28, "exp": 33, "unlock": 4, "art": "dish.cold_radish"},
+  {"id": "salad", "name": "生菜沙拉", "need": {"lettuce": 2, "scallion": 1}, "time": 60, "sell": 73, "exp": 92, "unlock": 5, "art": "dish.salad"},
+  {"id": "carrot_juice", "name": "胡萝卜汁", "need": {"carrot": 3}, "time": 90, "sell": 126, "exp": 171, "unlock": 6, "art": "dish.carrot_juice"},
+  {"id": "potato_shreds", "name": "土豆丝", "need": {"potato": 2, "scallion": 1}, "time": 120, "sell": 160, "exp": 220, "unlock": 7, "art": "dish.potato_shreds"},
+  {"id": "tomato_soup", "name": "番茄汤", "need": {"tomato": 2, "scallion": 1}, "time": 180, "sell": 210, "exp": 296, "unlock": 8, "art": "dish.tomato_soup"},
+  {"id": "tomato_egg", "name": "番茄炒蛋", "need": {"tomato": 2, "egg": 2}, "time": 120, "sell": 213, "exp": 255, "unlock": 6, "good": true, "art": "dish.tomato_egg"},
+  {"id": "potato_stew", "name": "土豆炖肉", "need": {"potato": 2, "meat": 1}, "time": 180, "sell": 157, "exp": 180, "unlock": 7, "good": true, "art": "dish.potato_stew"},
+  {"id": "corn_cake", "name": "玉米烙", "need": {"corn": 3, "egg": 1}, "time": 240, "sell": 668, "exp": 1026, "unlock": 99, "unlockChapter": 1, "good": true, "art": "dish.corn_cake"},
+  {"id": "pumpkin_porridge", "name": "南瓜粥", "need": {"pumpkin": 2, "scallion": 1}, "time": 300, "sell": 1148, "exp": 1853, "unlock": 99, "unlockChapter": 2, "art": "dish.pumpkin_porridge"},
+  {"id": "grill_fish", "name": "烤鱼", "need": {"fish": 2, "scallion": 1}, "time": 240, "sell": 260, "exp": 300, "unlock": 14, "art": "dish.grill_fish"},
+  {"id": "fish_soup", "name": "鱼汤", "need": {"fish": 2, "radish": 2}, "time": 300, "sell": 300, "exp": 340, "unlock": 14, "art": "dish.fish_soup"}
+]
