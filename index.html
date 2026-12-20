@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<base id="nc-base" href="v111/">
+<base id="nc-base" href="v112/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2b2350">
 <title>疯狂农场主</title>
-<link rel="apple-touch-icon" sizes="180x180" href="../assets/icon/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="../assets/icon/favicon-16.png">
-<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icon/apple-touch-icon.png?v=112">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon/favicon-32.png?v=112">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/icon/favicon-16.png?v=112">
+<link rel="manifest" href="../manifest.json?v=112">
 <style>
 html, body { margin: 0; height: 100%; background: #14102a; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
@@ -22,7 +22,7 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
 #cv { display: block; position: absolute; left: 0; top: 0; }
 /* 加载页（1-05）：结构和样式都在这里，打开就出来，不等游戏代码 */
 #screen-loading { position: absolute; inset: 0; z-index: 50; color: #fff; text-align: center; transition: opacity .6s;
-  background: #5aa83c url(assets/bg/load.webp) center / cover no-repeat; } /* 13-06 加载页出图（开发1 并时换上） */
+  background: #5aa83c none center / cover no-repeat; } /* 13-06 加载页出图（开发1 并时换上） */
 #screen-loading.out { opacity: 0; pointer-events: none; }
 #screen-loading .bt-hill { display: none; position: absolute; left: -10%; right: -10%; top: 47%; height: 30%; border-radius: 50% 50% 0 0; background: #6cbf48; box-shadow: inset 0 10px 0 #84d35c; }
 #screen-loading .bt-name { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 15%); }
@@ -85,30 +85,196 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
   </div>
   <div id="dbg"></div>
 </div>
-<script>(function ncLoad(builtin, w, d) {
-  w = w || window; d = d || document;
-  var done = false;
-  function go(dir) {
-    if (done) return; done = true;
-    var b = d.getElementById('nc-base');
-    if (b && dir !== builtin) {
-      b.setAttribute('href', dir + '/');
-      var sl = d.getElementById('screen-loading');
-      if (sl) sl.style.backgroundImage = 'url(' + dir + '/assets/bg/load.webp)';
+<script>
+function ncDownload(list, io) {
+  var timeout = io.timeout || 20000, retry = io.retry || [1000, 3000, 6000], conc = io.conc || 6;
+  var info = { total: 0, done: 0, n: 0, doneN: 0 };
+  var todo = [], failed = [], got = 0, bytes = 0;
+  function one(it) {
+    var tries = 0;
+    function attempt() {
+      return new Promise(function (res, rej) {
+        var fin = false, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var t = io.setTimeout(function () { if (fin) return; fin = true; if (ctl) ctl.abort(); rej(new Error('timeout')); }, timeout);
+        Promise.resolve().then(function () { return io.fetch(it.url, ctl ? { signal: ctl.signal } : {}); }).then(function (r) {
+          if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+          return Promise.resolve(io.put(it.url, r)).then(function () { return r; });
+        }).then(function (r) { if (fin) return; fin = true; io.clearTimeout(t); res(r); }, function (e) { if (fin) return; fin = true; io.clearTimeout(t); rej(e); });
+      }).catch(function (e) {
+        if (tries >= retry.length) throw e;
+        var ms = retry[tries++];
+        return new Promise(function (r) { io.setTimeout(r, ms); }).then(attempt);
+      });
     }
-    var s = d.createElement('script');
-    s.type = 'module';
-    s.src = new w.URL(dir + '/src/boot.js', w.location.href).href;
-    d.body.appendChild(s);
-    w.NC_DIR = dir;
+    return attempt().then(function () { got++; bytes += it.b || 0; info.done += it.b || 0; info.doneN++; io.onProgress && io.onProgress(info); },
+      function () { failed.push(it); });
   }
-  var t = w.setTimeout(function () { go(builtin); }, 3000);
-  try {
-    w.fetch(new w.URL('version.json', w.location.href).href + '?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { w.clearTimeout(t); go(j && typeof j.dir === 'string' && /^v\d+$/.test(j.dir) ? j.dir : builtin); })
-      .catch(function () { w.clearTimeout(t); go(builtin); });
-  } catch (e) { w.clearTimeout(t); go(builtin); }
-})("v111");</script>
+  return Promise.all(list.map(function (it) { return Promise.resolve(io.has(it.url)).then(function (h) { return h ? null : it; }, function () { return it; }); }))
+    .then(function (need) {
+      todo = need.filter(Boolean);
+      todo.forEach(function (it) { info.total += it.b || 0; info.n++; });
+      info.cachedN = list.length - todo.length;
+      io.onProgress && io.onProgress(info);
+      var i = 0;
+      function worker() { if (i >= todo.length) return Promise.resolve(); var it = todo[i++]; return one(it).then(worker); }
+      var ws = []; for (var k = 0; k < Math.min(conc, todo.length); k++) ws.push(worker());
+      return Promise.all(ws);
+    }).then(function () {
+      return { ok: !failed.some(function (x) { return x.must; }), failed: failed, got: got, bytes: bytes, info: info };
+    });
+}
+function ncShim(w, d, root, dir, res, cfg) {
+  var pre = root + dir + '/', mapUrl = function (u) {
+    try {
+      var abs = new w.URL(String(u), d.baseURI).href, p = abs.split('?')[0].split('#')[0];
+      if (p.indexOf(pre + 'assets/') === 0) { var k = p.slice(pre.length), r = res[k]; if (!r) { try { r = res[decodeURIComponent(k)]; } catch (e) { /* */ } } return r ? root + r.f : abs; }
+      return abs;
+    } catch (e) { return u; }
+  };
+  var cfgOf = function (u) {
+    try {
+      var p = new w.URL(String(u), d.baseURI).href.split('?')[0];
+      if (p.indexOf(pre + 'src/config/') === 0 && /\.json$/.test(p)) { var n = p.slice((pre + 'src/config/').length, -5); if (cfg && Object.prototype.hasOwnProperty.call(cfg, n)) return n; }
+    } catch (e) { /* */ }
+    return null;
+  };
+  var of = w.fetch.bind(w);
+  w.fetch = function (input, init) {
+    if (typeof input === 'string' || (w.URL && input instanceof w.URL)) {
+      var n = cfgOf(input);
+      if (n) return Promise.resolve(new w.Response(JSON.stringify(cfg[n]), { headers: { 'content-type': 'application/json' } }));
+      return of(mapUrl(input), init);
+    }
+    return of(input, init);
+  };
+  var P = w.HTMLImageElement && w.HTMLImageElement.prototype, desc = P && Object.getOwnPropertyDescriptor(P, 'src');
+  if (desc && desc.set) Object.defineProperty(P, 'src', { configurable: true, enumerable: desc.enumerable, get: desc.get, set: function (v) { desc.set.call(this, mapUrl(v)); } });
+  w.NC_MAP = mapUrl;
+  return mapUrl;
+}
+(function ncLoad(builtin, w, d) {
+  w = w || window; d = d || document;
+  var root = new w.URL('./', w.location.href).href.split('?')[0];
+  var CR = 'nc-res', CC = 'nc-code';
+  var $ = function (s) { return d.querySelector(s); };
+  var txt = function (t) { var e = $('.bt-txt'); if (e) e.textContent = t; };
+  var bar = function (f) { var e = $('.bt-fill'); if (e) e.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; };
+  var mb = function (b) { return (b / 1048576).toFixed(1); };
+  var wait = function (ms) { return new Promise(function (r) { w.setTimeout(r, ms); }); };
+  var hasC = !!(w.caches && w.caches.open);
+  var cache = function (name) { return hasC ? w.caches.open(name) : Promise.reject(new Error('no caches')); };
+  var getT = function (url, ms) { // 带超时的 fetch
+    return new Promise(function (res, rej) {
+      var t = w.setTimeout(function () { rej(new Error('timeout')); }, ms);
+      w.fetch(url, { cache: 'no-store' }).then(function (r) { w.clearTimeout(t); res(r); }, function (e) { w.clearTimeout(t); rej(e); });
+    });
+  };
+  // Service Worker：res/、版本文件夹从缓存拿；页面本身缓存一份，断网也能打开（不等它，装不上也照样玩）
+  try { if (w.navigator && w.navigator.serviceWorker && w.location.protocol !== 'file:') w.navigator.serviceWorker.register(root + 'sw.js').catch(function () {}); } catch (e) { /* */ }
+
+  function pickDir() {
+    return getT(root + 'version.json?t=' + Date.now(), 5000).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && typeof j.dir === 'string' && /^v\d+$/.test(j.dir) ? j.dir : builtin; }, function () { return builtin; });
+  }
+  // files.json：版本文件夹里的东西不会变，先看缓存再上网（重试几次）
+  function filesOf(dir) {
+    var url = root + dir + '/files.json';
+    var fromCache = hasC ? cache(CC).then(function (c) { return c.match(url); }).catch(function () { return null; }) : Promise.resolve(null);
+    return fromCache.then(function (r) {
+      if (r) return r.json();
+      var n = 0;
+      var go = function () {
+        return getT(url, 20000).then(function (x) { if (!x.ok) throw new Error('http'); var y = x.clone(); if (hasC) cache(CC).then(function (c) { c.put(url, y); }).catch(function () {}); return x.json(); })
+          .catch(function (e) { if (n >= 3) throw e; return wait([1000, 3000, 6000][n++]).then(go); });
+      };
+      return go();
+    });
+  }
+  function codeText(url) { // 代码 / 配置：缓存里有就拿缓存，没有（浏览器没有 Cache Storage）就上网
+    var net = function () { return w.fetch(url).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }); };
+    if (!hasC) return net();
+    return cache(CC).then(function (c) { return c.match(url); }).then(function (r) { return r ? r.text() : net(); }, net);
+  }
+
+  function run(dir, F) {
+    var code = [F.code.boot, F.code.config], resIds = Object.keys(F.res);
+    var list = code.map(function (x) { return { url: new w.URL(root + x.f).href, b: x.b, must: true, c: CC }; })
+      .concat(resIds.map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; }));
+    if (!hasC) list = list.filter(function (x) { return x.must; }); // 没有 Cache Storage：只下代码，图边玩边下
+    var all = list.reduce(function (a, x) { return a + (x.b || 0); }, 0), first = null;
+    var io = {
+      fetch: function (u, o) { return w.fetch(u, o); },
+      has: function (u) { if (!hasC) return false; var it = list.find(function (x) { return x.url === u; }); return cache(it.c).then(function (c) { return c.match(u); }).then(function (r) { return !!r; }); },
+      put: function (u, r) {
+        var it = list.find(function (x) { return x.url === u; });
+        if (!hasC) { return r.clone().text().then(function (t) { it.text = t; }); }
+        return cache(it.c).then(function (c) { return c.put(u, r.clone()); });
+      },
+      setTimeout: function (f, ms) { return w.setTimeout(f, ms); }, clearTimeout: function (t) { w.clearTimeout(t); },
+      onProgress: function (p) {
+        if (!p.total) return;
+        if (first === 'new') txt('下载资源 ' + mb(p.done) + ' / ' + mb(p.total) + ' MB');
+        else txt('下载更新 ' + mb(p.done) + ' / ' + mb(p.total) + ' MB');
+        bar(p.done / p.total);
+      },
+    };
+    var offline = w.navigator && w.navigator.onLine === false;
+    var pass = function (items) {
+      if (offline) items = items.filter(function (x) { return x.must; }); // 断网：图 / 音效先不下（游戏里有兜底），代码在缓存里就直接进
+      return ncDownload(items, io).then(function (r) {
+        if (r.ok) return r;
+        var okN = list.length - r.failed.length;
+        txt('网络不好，已下 ' + okN + ' / ' + list.length + '，点一下接着下');
+        var t = $('.bt-txt');
+        return new Promise(function (res) {
+          var again = function () { if (t) t.onclick = null; d.removeEventListener('pointerup', again); txt('接着下…'); res(pass(r.failed)); };
+          if (t) t.onclick = again; d.addEventListener('pointerup', again);
+        });
+      });
+    };
+    // 加载页背景先下（一张图），下好马上换上，后面慢慢下的时候画面不是一片绿
+    var bgF = F.res['assets/bg/load.webp'], sl0 = d.getElementById('screen-loading');
+    var bgIt = bgF && list.find(function (x) { return x.url === new w.URL(root + bgF.f).href; });
+    var had = hasC ? cache(CR).then(function (c) { return c.keys(); }).then(function (k) { first = k.length ? 'upd' : 'new'; }, function () { first = 'new'; }) : Promise.resolve(first = 'new');
+    var first0 = bgIt ? had.then(function () { return ncDownload([bgIt], { fetch: io.fetch, has: io.has, put: io.put, setTimeout: io.setTimeout, clearTimeout: io.clearTimeout, retry: [1000] }); }).catch(function () {}) : Promise.resolve();
+    return had.then(function () { return first0; }).then(function () {
+      if (sl0 && bgF) sl0.style.backgroundImage = 'url(' + root + bgF.f + ')';
+      return pass(list);
+    }).then(function () {
+      var bootIt = list[0], cfgIt = list[1];
+      return Promise.all([bootIt.text != null ? bootIt.text : codeText(bootIt.url), cfgIt.text != null ? cfgIt.text : codeText(cfgIt.url)]);
+    }).then(function (ts) {
+      var cfg = JSON.parse(ts[1]);
+      w.NC_CFG = cfg; w.NC_DIR = dir; w.NC_FILES = F;
+      var b = d.getElementById('nc-base'); if (b) b.setAttribute('href', dir + '/');
+      ncShim(w, d, root, dir, F.res, cfg);
+      var sl = d.getElementById('screen-loading'), bg = F.res['assets/bg/load.webp'];
+      if (sl && bg) sl.style.backgroundImage = 'url(' + root + bg.f + ')';
+      txt('翻土…'); bar(0);
+      w.NC_READY = true;
+      var s = d.createElement('script'); s.type = 'module';
+      s.src = w.URL.createObjectURL(new w.Blob([ts[0]], { type: 'text/javascript' }));
+      d.body.appendChild(s);
+      // 清缓存：这一版用不到的图 / 音效、别的版本的代码
+      if (hasC) {
+        var keepR = {}; resIds.forEach(function (id) { keepR[new w.URL(root + F.res[id].f).href] = 1; });
+        cache(CR).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { if (!keepR[k.url]) c.delete(k); }); }); }).catch(function () {});
+        cache(CC).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { if (k.url.indexOf(root + dir + '/') !== 0) c.delete(k); }); }); }).catch(function () {});
+      }
+    });
+  }
+  var start = function () {
+    return pickDir().then(function (dir) {
+      return filesOf(dir).catch(function () { if (dir === builtin) throw new Error('files'); return filesOf(builtin).then(function (F) { dir = builtin; return F; }); })
+        .then(function (F) { return run(dir, F); });
+    }).catch(function () {
+      txt('网络不好，点一下再试'); var t = $('.bt-txt');
+      var again = function () { if (t) t.onclick = null; d.removeEventListener('pointerup', again); txt('连接中…'); start(); };
+      if (t) t.onclick = again; d.addEventListener('pointerup', again);
+    });
+  };
+  start();
+})("v112");
+</script>
 </body>
 </html>
