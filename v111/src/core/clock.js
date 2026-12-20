@@ -28,7 +28,7 @@ export async function syncTime(f = (u, o) => fetch(u, o), rn = () => Date.now())
   if (typeof location !== 'undefined' && location.protocol === 'file:') return false;
   try {
     const t0 = rn();
-    const r = await f('version.json?t=' + t0, { method: 'HEAD', cache: 'no-store' });
+    const r = await f((typeof location !== 'undefined' ? new URL('version.json', location.href).href : 'version.json') + '?t=' + t0, { method: 'HEAD', cache: 'no-store' }); // 17-01：根目录（不跟 <base> 走）
     const d = Date.parse((r && r.headers && r.headers.get && r.headers.get('date')) || '');
     if (!d) return false;
     const s = d + (rn() - t0) / 2;

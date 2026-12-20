@@ -1,8 +1,8 @@
-// 新手引导 + 新功能第一次引导（12-15，设计14）。只管逻辑：现在该框什么、说什么、做完没有、给奖励；画法（闪框、手指、遮罩、稻草人骑士对话）在开发2。
+// 新手引导 + 新功能第一次引导（12-15，设计14）。只管逻辑：现在该框什么、说什么、做完没有、给奖励；画法（闪框、手指、遮罩、大壮对话）在开发2。
 // 配置 src/config/guides.json：main = 强制 8 段，features = 新功能引导。
 // s.guide = { main: 第几段（0 起，= 段数 就是走完了）, step: 段里第几步, seen: { 功能: 1 }, queue: [等着的功能], fstep: 当前功能第几步 }
 // 界面要做的：
-//   - guideView(s) → 现在的一步 { kind: 'main' | 'feature', id, name, step, steps, t（框的目标 id）, say, force（遮罩、只能点框里）, pause, skip（能不能 ✕） } 或 null
+//   - guideView(s) → 现在的一步 { kind: 'main' | 'feature', id, name, step, steps, t（框的目标 id）, say, face（17-05：跟 say 一样长的表情，没写的是 talk）, force（遮罩、只能点框里）, pause, skip（能不能 ✕） } 或 null
 //   - 玩家点了某个目标：guideTap(s, 目标id, t)（不是当前那步的目标就不管）；说话那步点一下：guideNext(s, t)
 //   - 打开某个界面要触发的（铲掉、商城）：guideUi(s, 'uproot' | 'shop', t)
 //   - 功能引导 ✕ / 点框外：guideSkip(s)
@@ -26,12 +26,12 @@ export function guideView(s) {
   if (!mainDone(s)) {
     const seg = G().main[g.main]; if (s.lv < seg.lv) return null; // 等级没到：先自由玩（任务条带路）
     const step = seg.steps[g.step]; if (!step) return null;
-    return { kind: 'main', id: seg.id, name: seg.name, seg: g.main, step: g.step, steps: seg.steps.length, t: step.t || null, say: step.say || null, force: true, pause: !!step.pause, skip: false };
+    return { kind: 'main', id: seg.id, name: seg.name, seg: g.main, step: g.step, steps: seg.steps.length, t: step.t || null, say: step.say || null, face: step.say ? step.say.map((_, i) => (step.face && step.face[i]) || 'talk') : null, force: true, pause: !!step.pause, skip: false };
   }
   const fid = g.queue[0]; if (!fid) return null;
   const f = G().features.find((x) => x.id === fid); if (!f) { g.queue.shift(); return guideView(s); }
   const step = f.steps[g.fstep]; if (!step) return null;
-  return { kind: 'feature', id: f.id, name: f.name, step: g.fstep, steps: f.steps.length, t: step.t || null, say: step.say || null, force: false, pause: !!step.pause, skip: true };
+  return { kind: 'feature', id: f.id, name: f.name, step: g.fstep, steps: f.steps.length, t: step.t || null, say: step.say || null, face: step.say ? step.say.map((_, i) => (step.face && step.face[i]) || 'talk') : null, force: false, pause: !!step.pause, skip: true };
 }
 function finishMain(s, t) {
   const g = st(s), seg = G().main[g.main];

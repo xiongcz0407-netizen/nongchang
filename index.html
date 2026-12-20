@@ -2,13 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<base id="nc-base" href="v111/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="疯狂农场主">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2b2350">
 <title>疯狂农场主</title>
-<link rel="icon" href="data:,">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/icon/favicon-16.png">
+<link rel="manifest" href="../manifest.json">
 <style>
 html, body { margin: 0; height: 100%; background: #14102a; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
@@ -47,6 +52,8 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
 #screen-loading button { font: inherit; font-size: 17px; font-weight: 900; padding: 9px 26px; margin: 0 6px; border-radius: 22px; border: 3px solid #2b2350; background: linear-gradient(180deg, #5ec8ff, #2f8cff); color: #fff; box-shadow: 0 3px 0 #2b2350; text-shadow: 0 1px 0 #1a4e9e; }
 #screen-loading button.g { background: linear-gradient(180deg, #ffe066, #ffb020); text-shadow: none; color: #5a3a00; }
 #screen-loading button:disabled { filter: grayscale(.8); }
+/* 17-01 有新版本：顶上一条，点了刷新（不点也能玩） */
+#nc-update { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; top: calc(env(safe-area-inset-top, 0px) + 96px); z-index: 95; padding: 8px 18px; border-radius: 20px; border: 3px solid #2b2350; background: linear-gradient(180deg, #ffe066, #ffb020); color: #5a3a00; font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 0 #2b2350, 0 6px 16px rgba(0,0,0,.35); cursor: pointer; animation: btbreath 1.6s ease-in-out infinite; }
 #nc-cloud { position: absolute; left: 50%; transform: translateX(-50%); top: 70px; z-index: 80; padding: 2px 10px; border-radius: 10px; background: rgba(43,35,80,.85); white-space: nowrap; font-size: 11px; color: #ffe066; pointer-events: none; }
 /* 调试面板（?debug） */
 .dbg-btn { position: absolute; left: 6px; top: 40%; z-index: 90; width: 34px; height: 34px; border-radius: 17px; border: 2px solid #fff; background: rgba(200,40,60,.85); color: #fff; font-size: 15px; font-weight: 700; }
@@ -78,6 +85,30 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
   </div>
   <div id="dbg"></div>
 </div>
-<script type="module" src="src/boot.js?v=110"></script>
+<script>(function ncLoad(builtin, w, d) {
+  w = w || window; d = d || document;
+  var done = false;
+  function go(dir) {
+    if (done) return; done = true;
+    var b = d.getElementById('nc-base');
+    if (b && dir !== builtin) {
+      b.setAttribute('href', dir + '/');
+      var sl = d.getElementById('screen-loading');
+      if (sl) sl.style.backgroundImage = 'url(' + dir + '/assets/bg/load.webp)';
+    }
+    var s = d.createElement('script');
+    s.type = 'module';
+    s.src = new w.URL(dir + '/src/boot.js', w.location.href).href;
+    d.body.appendChild(s);
+    w.NC_DIR = dir;
+  }
+  var t = w.setTimeout(function () { go(builtin); }, 3000);
+  try {
+    w.fetch(new w.URL('version.json', w.location.href).href + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { w.clearTimeout(t); go(j && typeof j.dir === 'string' && /^v\d+$/.test(j.dir) ? j.dir : builtin); })
+      .catch(function () { w.clearTimeout(t); go(builtin); });
+  } catch (e) { w.clearTimeout(t); go(builtin); }
+})("v111");</script>
 </body>
 </html>

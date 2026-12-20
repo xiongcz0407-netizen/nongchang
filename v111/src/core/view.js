@@ -9,8 +9,12 @@ export const MAX_DPR = 2;
 export const view = { w: 390, h: 844, dpr: 1, safe: { top: 24, bottom: 12, left: 0, right: 0 }, capsule: { x: 296, y: 28, w: 87, h: 32 } };
 
 /** 纯计算（node 测试用）：给窗口大小、系统安全区、设备像素比 → 手机框大小和 view */
+/** 触屏设备（手机 / 平板）：17-04 一律铺满。pointer: coarse 或有 ontouchstart */
+export const isTouchDevice = () => typeof window !== 'undefined' && ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
 export function computeView(winW, winH, env = {}, devDpr = 1) {
-  const phoneLike = winW / winH <= 9 / 16 + 0.001; // 最窄兼容 9:16，再宽就当电脑
+  // 17-04：触屏一律铺满（iPhone Safari 有地址栏时可见区域 390×664 比 9:16 宽，以前被当成电脑画成小手机框）；横屏手机也铺满。
+  // 只有鼠标设备、而且窗口比 9:16 宽，才画居中的手机框
+  const phoneLike = !!env.touch || winW / winH <= 9 / 16 + 0.001;
   let w, h;
   if (phoneLike) { w = winW; h = winH; }
   else { h = Math.min(winH - 24, 900); w = Math.round(h * PHONE_RATIO); }
@@ -37,7 +41,7 @@ function readEnvSafe() {
 export function setupView(phone, canvas, onResize) {
   const ctx = canvas.getContext('2d');
   const apply = () => {
-    const v = computeView(window.innerWidth, window.innerHeight, readEnvSafe(), window.devicePixelRatio);
+    const v = computeView(window.innerWidth, window.innerHeight, { ...readEnvSafe(), touch: isTouchDevice() }, window.devicePixelRatio);
     document.body.classList.toggle('desktop', !v.phoneLike);
     phone.style.width = v.w + 'px'; phone.style.height = v.h + 'px';
     canvas.style.width = v.w + 'px'; canvas.style.height = v.h + 'px';

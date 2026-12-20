@@ -106,9 +106,23 @@ const boardShown = (s) => (s.lv || 1) >= featureLv('friends');
 function mapArea(view) { const top = view.safe.top + 70, bot = navRect(view).y; return { top, bot, cx: view.w / 2, cy: (top + bot) / 2 }; }
 /** 让格子 (u,v) 落在屏幕 (sx,sy)，缩放 z */
 function camFor(u, v, z, sx, sy) { const [wx, wy] = iso(u, v); return { x: sx - wx * z, y: sy - wy * z, z }; }
-function homeCam(view) { const a = mapArea(view); return camFor(2.5, 2.6, 0.85, a.cx, a.cy); } // 13-05：5 × 6 的田整块在中间；验收：起始拉远到 0.85，看得到整块田 + 四周第一圈建筑
+// 17-07：镜头拉近（对标疯狂水世界一进来就是家门口）：起始 1.35、双指 0.9～2.2；对着田中心偏下
+export const CAM_Z = { home: 1.35, min: 0.9, max: 2.2 };
+const clampZ = (z) => Math.max(CAM_Z.min, Math.min(CAM_Z.max, z));
+/** 17-09：起始画面能放地块的区域（右边让出按钮列、上面让出顶栏 + 跑马灯、下面让出任务条） */
+export function homeRect(view) { const nb = navRect(view).y; return { x0: 8, x1: view.w - sideW - 4, y0: view.safe.top + 122, y1: nb - 46 - 12 - 6 }; }
+/** 17-09：对准已开地块的中心（开得多了自然就是整块田中心），全部地块完整放进 homeRect；放不下才降 z（最低 1.1） */
+function homeCam(view, plots = S()?.plots) {
+  const a = mapArea(view);
+  if (!plots || !plots.length) return camFor(2.7, 2.9, CAM_Z.home, a.cx, a.cy);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of plots) for (const [du, dv] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const [wx, wy] = iso(p.x + du, p.y + dv); x0 = Math.min(x0, wx); x1 = Math.max(x1, wx); y0 = Math.min(y0, wy); y1 = Math.max(y1, wy); }
+  y0 -= TW * 0.35; // 地上的菜 / 果树往上冒一点
+  const R = homeRect(view), z = Math.max(1.1, Math.min(CAM_Z.home, (R.x1 - R.x0) / (x1 - x0), (R.y1 - R.y0) / (y1 - y0)));
+  return { x: (R.x0 + R.x1) / 2 - ((x0 + x1) / 2) * z, y: (R.y0 + R.y1) / 2 - ((y0 + y1) / 2) * z, z };
+}
 function clampCam(view) {
-  cam.z = Math.max(0.7, Math.min(1.6, cam.z));
+  cam.z = clampZ(cam.z);
   const [u, v] = toWorld(view.w / 2, (mapArea(view).top + mapArea(view).bot) / 2);
   // 14-01：右边多留一列按钮宽（加上下顶栏 / 底栏），任何楼都能拖到不被按钮挡住的地方
   const ex = sideW / (TW * cam.z); // 一列按钮宽换成格子数
@@ -452,7 +466,7 @@ function drawBubbles(ctx, view, ta, t) {
   ctx.save();
   ctx.beginPath(); ctx.rect(0, view.safe.top + 70, view.w, view.h); ctx.clip(); // 气泡不压顶栏（验收 2-04）
   // 缺水水滴
-  for (const p of s.plots) if (p.crop && F.needsWater(p)) { const [x, y] = toScreen(...plotCenter(p)); drawArt(ctx, 'plot.need', x, y - plotNeedBob(ta, TW * cam.z), TW * cam.z); }
+  for (const p of s.plots) if (p.crop && F.needsWater(p)) { const [x, y] = toScreen(...plotCenter(p)); const nz = Math.min(TW * cam.z, 72); drawArt(ctx, 'plot.need', x, y - plotNeedBob(ta, nz), nz); } // 17-07：拉近后别太大
   // 点了长着的地：剩多久
   if (timerTip.until > T()) {
     const p = F.getPlot(s, timerTip.plotId);
@@ -600,7 +614,7 @@ function drawHud(ctx, view, t) {
 
 // ——— 左下任务条（设计04 第九节）———
 let guide = null; // { u, v, until } 手指指一下
-function panTo(u, v) { if (!api.view) return; const v2 = api.view, a = mapArea(v2); animCam(camFor(u, v, Math.max(cam.z, 1.1), v2.w / 2, a.cy)); }
+function panTo(u, v) { if (!api.view) return; const v2 = api.view, a = mapArea(v2); animCam(camFor(u, v, cam.z, v2.w / 2, a.cy)); } // 17-07：只平移、不改缩放
 function goQuest(go) {
   const s = S(), t = now();
   if (go === 'plot' || go === 'seeds.tree') {
@@ -970,7 +984,7 @@ const scene = {
   },
   wheel(ev) {
     lastTouch = T();
-    const z0 = cam.z, z1 = Math.max(0.7, Math.min(1.6, z0 * (ev.dy > 0 ? 0.9 : 1.1)));
+    const z0 = cam.z, z1 = clampZ(z0 * (ev.dy > 0 ? 0.9 : 1.1));
     cam.x = ev.x - (ev.x - cam.x) * (z1 / z0); cam.y = ev.y - (ev.y - cam.y) * (z1 / z0); cam.z = z1;
     if (api.view) clampCam(api.view);
     requestDraw();
@@ -987,7 +1001,7 @@ function mapGesture(ev) {
   if (ev.type === 'move') {
     if (gesture.mode === 'pinch' && ps.length >= 2) {
       const [a, b] = ps, d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const z1 = Math.max(0.7, Math.min(1.6, gesture.z0 * d / gesture.d0)), k = z1 / gesture.z0;
+      const z1 = clampZ(gesture.z0 * d / gesture.d0), k = z1 / gesture.z0;
       cam.z = z1; cam.x = mx - (gesture.mx - gesture.cx) * k; cam.y = my - (gesture.my - gesture.cy) * k;
     } else if (gesture.mode !== 'pinch') {
       const dx = ev.x - gesture.x0, dy = ev.y - gesture.y0;
@@ -1024,5 +1038,5 @@ registerGuideRects('farm', guideRects);
 // 测试用
 /** 串门（6-02）用：同一套画法画别人的农场（地、地块、建筑、紫雾）；镜头和自己农场共用 */
 export function drawFarmOf(ctx, view, fs, ta, tg) { viewOverride = fs; try { drawGround(ctx, view, ta); drawObjects(ctx, view, ta, tg); } finally { viewOverride = null; } }
-export const farmCam = { cam, home: (view) => Object.assign(cam, homeCam(view)), clamp: (view) => clampCam(view), toWorld: (x, y) => toWorld(x, y), toScreen: (u, v) => toScreen(u, v), plotIn: (fs, u, v) => { viewOverride = fs; try { return plotAt(u, v); } finally { viewOverride = null; } }, mapArea: (view) => mapArea(view) };
-export const _farm = { setNotes: (n) => { notes = n; }, get notes() { return notes; }, showOffline: (r) => { offline = r; offlineChecked = true; }, get offline() { return offline; }, get tickMs() { return scene.tickMs; }, closePanel, openPanel, cam, ui, npcs: () => npcs, tapMap, toScreen, toWorld, buildingRects, plotAt, panels, get panel() { return panel; }, get confirmBox() { return confirmBox; }, LAYOUT };
+export const farmCam = { cam, Z: CAM_Z, clampZ, homeRect, home: (view, plots) => Object.assign(cam, homeCam(view, plots)), clamp: (view) => clampCam(view), toWorld: (x, y) => toWorld(x, y), toScreen: (u, v) => toScreen(u, v), plotIn: (fs, u, v) => { viewOverride = fs; try { return plotAt(u, v); } finally { viewOverride = null; } }, mapArea: (view) => mapArea(view) };
+export const _farm = { panTo: (u, v) => panTo(u, v), setNotes: (n) => { notes = n; }, get notes() { return notes; }, showOffline: (r) => { offline = r; offlineChecked = true; }, get offline() { return offline; }, get tickMs() { return scene.tickMs; }, closePanel, openPanel, cam, ui, npcs: () => npcs, tapMap, toScreen, toWorld, buildingRects, plotAt, panels, get panel() { return panel; }, get confirmBox() { return confirmBox; }, LAYOUT };

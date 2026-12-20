@@ -133,7 +133,7 @@ function draw(ctx, view) {
   if (v.fs) {
     drawFarmOf(ctx, view, v.fs, ta, tg);
     // 缺水水滴（点了帮浇）
-    for (const p of v.fs.plots) if (p.crop && F.needsWater(p)) { const [x, y] = farmCam.toScreen(p.x + 0.5, p.y + 0.5); drawArt(ctx, 'plot.need', x, y - plotNeedBob(ta, TW * farmCam.cam.z), TW * farmCam.cam.z); }
+    for (const p of v.fs.plots) if (p.crop && F.needsWater(p)) { const [x, y] = farmCam.toScreen(p.x + 0.5, p.y + 0.5); const nz = Math.min(TW * farmCam.cam.z, 72); drawArt(ctx, 'plot.need', x, y - plotNeedBob(ta, nz), nz); }
     drawHeroes(ctx, view, ta);
   } else text(ctx, '他还没上传农场', view.w / 2, view.h * 0.45, { size: 18, color: '#e8dcff', lw: 4 });
   drawTop(ctx, view);
@@ -166,11 +166,11 @@ function tapMap(x, y) {
 
 const scene = {
   get tickMs() { return T() - lastTouch < 30000 ? 66 : 1000; },
-  enter(p) { lastTouch = T(); gesture = null; if (scene._view) farmCam.home(scene._view); else farmCam.cam.x = NaN; open(p || {}); },
+  enter(p) { lastTouch = T(); gesture = null; farmCam.cam.x = NaN; open(p || {}); }, // 17-09：画的时候按他家开了的地对镜头
   exit() { closeMsgPick(); },
   update() { return ui.busy() || walk.some((w) => w.mode === 'walk'); },
   draw(ctx, view) {
-    scene._view = view; if (Number.isNaN(farmCam.cam.x)) farmCam.home(view);
+    scene._view = view; if (Number.isNaN(farmCam.cam.x)) farmCam.home(view, v?.fs?.plots);
     ui.begin(); draw(ctx, view); ui.fx(ctx, view);
   },
   pointer(ev) {
@@ -181,13 +181,13 @@ const scene = {
     if (ev.type === 'down') { gesture = ps.length >= 2 ? { mode: 'pinch', d0: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, z0: cam.z, mx: (ps[0].x + ps[1].x) / 2, my: (ps[0].y + ps[1].y) / 2, cx: cam.x, cy: cam.y } : { mode: 'tap', x0: ev.x, y0: ev.y, cx: cam.x, cy: cam.y }; return; }
     if (!gesture) return;
     if (ev.type === 'move') {
-      if (gesture.mode === 'pinch' && ps.length >= 2) { const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y), z1 = Math.max(0.7, Math.min(1.6, gesture.z0 * d / gesture.d0)), k = z1 / gesture.z0; cam.z = z1; cam.x = gesture.mx - (gesture.mx - gesture.cx) * k; cam.y = gesture.my - (gesture.my - gesture.cy) * k; }
+      if (gesture.mode === 'pinch' && ps.length >= 2) { const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y), z1 = farmCam.clampZ(gesture.z0 * d / gesture.d0), k = z1 / gesture.z0; cam.z = z1; cam.x = gesture.mx - (gesture.mx - gesture.cx) * k; cam.y = gesture.my - (gesture.my - gesture.cy) * k; }
       else if (gesture.mode !== 'pinch') { const dx = ev.x - gesture.x0, dy = ev.y - gesture.y0; if (gesture.mode === 'tap' && Math.hypot(dx, dy) > 8) gesture.mode = 'drag'; if (gesture.mode === 'drag') { cam.x = gesture.cx + dx; cam.y = gesture.cy + dy; } }
       if (scene._view) farmCam.clamp(scene._view); requestDraw(); return;
     }
     if (ev.type === 'up' || ev.type === 'cancel') { const g = gesture; gesture = null; if (ev.type === 'up' && g.mode === 'tap') tapMap(ev.x, ev.y); requestDraw(); }
   },
-  wheel(ev) { const cam = farmCam.cam, z1 = Math.max(0.7, Math.min(1.6, cam.z * (ev.dy > 0 ? 0.9 : 1.1))), k = z1 / cam.z; cam.x = ev.x - (ev.x - cam.x) * k; cam.y = ev.y - (ev.y - cam.y) * k; cam.z = z1; requestDraw(); },
+  wheel(ev) { const cam = farmCam.cam, z1 = farmCam.clampZ(cam.z * (ev.dy > 0 ? 0.9 : 1.1)), k = z1 / cam.z; cam.x = ev.x - (ev.x - cam.x) * k; cam.y = ev.y - (ev.y - cam.y) * k; cam.z = z1; requestDraw(); },
 };
 export default { name: 'visit', scene };
 /** 测试用 */

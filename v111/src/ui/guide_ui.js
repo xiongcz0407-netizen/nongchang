@@ -2,7 +2,7 @@
 // 一层盖在所有场景上面（main.js 画完场景调 drawGuideOverlay，点击先过 guidePointer）：
 //   - 闪框：目标的点击区往外 4px，金色 1.2 秒一呼一吸；地上的东西（地块）画菱形
 //   - 手指 fx.hand 点着框；强制段框外盖 55% 黑、只有框里能点；功能引导不盖、右上「✕」跳过，点框外也算跳过
-//   - 左下稻草人骑士半身 + 气泡（say 一句句放，点一下下一句）；目标在左下时人挪到上面
+//   - 左下大壮（17-06 换人，按每句 face 换表情）半身 + 名字牌 + 气泡（say 一句句放，点一下下一句）；目标在左下时人挪到上面
 //   - 弹窗盖住目标（目标中心最上面那层不是它自己）、升级 / 离线弹窗开着 → 先不画、不拦
 // 目标 id 跟 guides.json 对齐：界面里叫法不一样的在 ALIAS 里对上；地上的东西（地块、订单板、厨房…）由场景登记的 rect 提供者给。
 import { game } from '../core/game.js';
@@ -15,7 +15,33 @@ import { sfx } from './sound.js'; // 16-02 talk
 import { text, flyText, fmtNum, C } from './kit.js';
 import { drawArt } from '../art/index.js';
 import { rr, fs } from '../art/draw.js';
-import { drawHeroBig } from '../art/livebig.js';
+import { cfg } from '../core/config.js';
+
+// 17-06：说话的人换成光头小弟「大壮」（assets/big/guide.dazhuang.<face>.webp，高 440 的半身，下边是切平的）
+export const FACES = ['happy', 'talk', 'shock', 'shy'];
+const dzImgs = new Map();
+function dzImg(face) {
+  let e = dzImgs.get(face);
+  if (!e && typeof Image !== 'undefined' && typeof document !== 'undefined') { const im = new Image(); e = { img: im, ok: false }; im.onload = () => { e.ok = true; requestDraw(); }; im.src = `assets/big/guide.dazhuang.${face}.webp`; dzImgs.set(face, e); }
+  return e && e.ok ? e.img : null;
+}
+const BODY_X = { happy: 0.4, talk: 0.33, shock: 0.5, shy: 0.55 }; // 身体中线在图里的横向位置（挥手 / 指人那只手伸出去）
+/** 这一句的表情：配置里这一步的 face（字符串 / 每句一个的数组）或者这句本身 { text, face }；没写 = talk */
+export function faceOfLine(v, i) {
+  const seg = v.kind === 'main' ? cfg.guides?.main?.[v.seg] : (cfg.guides?.features || []).find((f) => f.id === v.id);
+  const step = seg && seg.steps ? seg.steps[v.step] : null, raw = Array.isArray(v.say) ? v.say[i] : v.say;
+  const f = (raw && typeof raw === 'object' && raw.face) || (Array.isArray(step?.face) ? step.face[i] : step?.face) || (Array.isArray(v.face) ? v.face[i] : v.face);
+  return FACES.includes(f) ? f : 'talk';
+}
+const lineText = (x) => (x && typeof x === 'object' ? x.text ?? x.t ?? '' : x);
+function drawDazhuang(ctx, face, by) {
+  const im = dzImg(face), h = 214;
+  if (im) { const w = im.width * h / im.height, x = 70 - w * (BODY_X[face] ?? 0.45); ctx.drawImage(im, x, by - h, w, h); }
+  else { ctx.save(); ctx.beginPath(); ctx.arc(66, by - 120, 56, 0, Math.PI * 2); fs(ctx, '#f2b98a', '#5a3216', 3); ctx.restore(); } // 图没下好：先画个光头
+  // 名字牌
+  ctx.save(); rr(ctx, 14, by - 78, 74, 28, 14); fs(ctx, '#ffd23a', '#7a3a06', 2.5); ctx.restore();
+  text(ctx, '大壮', 51, by - 64, { size: 16, color: '#5a2a06', stroke: null });
+}
 
 const S = () => game.state;
 const T = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -34,7 +60,7 @@ export const ALIAS = {
 };
 const providers = {}; // 场景名 → (目标 id) => rect | null（地上的东西）
 export function registerGuideRects(scene, fn) { providers[scene] = fn; }
-let sayKey = '', sayI = 0, shown = null, talkKey = ''; // shown：这一帧画出来的 { v, r, xr（✕）}
+let sayKey = '', sayI = 0, shown = null, talkKey = '', lastFace = null; // shown：这一帧画出来的 { v, r, xr（✕）}
 
 function findHit(hits, t) {
   const pats = [t, ...(ALIAS[t] || [])];
@@ -62,9 +88,9 @@ export function drawGuideOverlay(ctx, view) {
   const ui = lastUi(); const hits = ui ? ui._hits() : [];
   if (modalOpen(hits)) return; // 弹窗开着：引导先停
   const key = `${v.kind}:${v.id}:${v.step}`; if (key !== sayKey) { sayKey = key; sayI = 0; }
-  const says = Array.isArray(v.say) ? v.say : v.say ? [v.say] : [];
+  const says = (Array.isArray(v.say) ? v.say : v.say ? [v.say] : []).map(lineText);
   const sayNow = sayI < says.length ? says[sayI] : null;
-  if (sayNow && talkKey !== key + '#' + sayI) { talkKey = key + '#' + sayI; sfx('talk'); } // 16-02：稻草人骑士每说一句响一下
+  if (sayNow && talkKey !== key + '#' + sayI) { talkKey = key + '#' + sayI; sfx('talk'); } // 16-02：每说一句响一下
   const r = sayNow && !v.t ? null : targetRect(v, hits);
   if (v.t && !r && !sayNow) return; // 目标不在这个界面：不画、不拦
   const ta = T(), pulse = 0.5 + 0.5 * Math.sin((ta / 1200) * Math.PI * 2), pad = 4;
@@ -85,11 +111,11 @@ export function drawGuideOverlay(ctx, view) {
     const bob = Math.abs(Math.sin(ta / 300)) * 10, hx = Math.min(view.w - 30, box.x + box.w * 0.62), hy = box.y + box.h * 0.6 + bob;
     drawArt(ctx, 'fx.hand', hx, hy, 48);
   }
-  // 说话：左下稻草人骑士半身 + 气泡（目标在左下就挪到上面）
+  // 说话：左下大壮半身 + 气泡（目标在左下就挪到上面）
   const line = sayNow || (says.length && v.force && !box ? says[says.length - 1] : null);
   if (line) {
     const low = !box || !(box.y + box.h > view.h * 0.58 && box.x < view.w * 0.55), by = low ? view.h - view.safe.bottom - 20 : view.safe.top + 300;
-    ctx.save(); ctx.beginPath(); ctx.rect(0, by - 230, 150, 230); ctx.clip(); drawHeroBig(ctx, 'scarecrow_knight', 70, by + 40, 240, { live: false }); ctx.restore();
+    const li = sayNow ? sayI : says.length - 1; drawDazhuang(ctx, faceOfLine(v, li), by); lastFace = faceOfLine(v, li);
     const bx = 128, bw = view.w - bx - 14, bh = 64, bby = by - 150;
     ctx.save(); rr(ctx, bx, bby, bw, bh, 16); fs(ctx, '#fffdf4', '#8a4a06', 3); ctx.beginPath(); ctx.moveTo(bx + 4, bby + bh - 22); ctx.lineTo(bx - 14, bby + bh - 6); ctx.lineTo(bx + 10, bby + bh - 10); ctx.closePath(); fs(ctx, '#fffdf4', '#8a4a06', 3); rr(ctx, bx + 2, bby + bh - 26, 12, 20, 4); fs(ctx, '#fffdf4'); ctx.restore();
     text(ctx, line, bx + bw / 2, bby + bh / 2, { size: 17, color: C.ink, stroke: null, maxW: bw - 20 });
@@ -131,4 +157,4 @@ export function listenGuide() {
   offDone = bus.on('guideDone', (d) => { const r = d && d.reward; if (!r) return; Object.entries(r).forEach(([k, n], i) => { if (typeof n !== 'number') return; flyText(`+${fmtNum(n)}`, 195, 420 - i * 30, { icon: k === 'diamond' ? 'icon.diamond' : k === 'gold' ? 'coin' : `item.${k}`, to: { x: 250, y: 60 }, delay: i * 120, size: 22, color: '#ffe25a' }); }); });
 }
 listenGuide();
-export const _guideUi = { get shown() { return shown; }, ALIAS, findHit, reset: () => { shown = null; sayKey = ''; sayI = 0; talkKey = ''; } };
+export const _guideUi = { get face() { return lastFace; }, get shown() { return shown; }, ALIAS, findHit, reset: () => { shown = null; sayKey = ''; sayI = 0; talkKey = ''; } };
