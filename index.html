@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<base id="nc-base" href="v113/">
+<base id="nc-base" href="v114/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,6 +16,10 @@
 <link rel="manifest" href="../manifest.json?v=112">
 <style>
 html, body { margin: 0; height: 100%; background: #14102a; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+/* 19-02：图片 / 画面都不能选中、不能长按存图（Arvin 12-20 01:07）；输入框例外，不然 iPhone 打不了字 */
+html, body, img, canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+#cv { touch-action: none; }
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
 #phone { position: relative; overflow: hidden; background: #2b2350; width: 100vw; height: 100vh; height: 100dvh; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px 40px rgba(0,0,0,.6); }
@@ -68,6 +72,13 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
 .dbg-panel.mini .dbg-head { margin-bottom: 2px; }
 .dbg-panel button.on { background: #2f8cff; border-color: #fff; }
 </style>
+<script>
+// 19-02：整页不弹长按菜单、不选字、不拖图（安卓长按、电脑右键「另存为」）；输入框照常
+(function () {
+  var ok = function (e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); };
+  ['contextmenu', 'selectstart', 'dragstart'].forEach(function (n) { document.addEventListener(n, function (e) { if (!ok(e)) e.preventDefault(); }, { capture: true }); });
+})();
+</script>
 </head>
 <body>
 <div id="phone">
@@ -199,23 +210,27 @@ function ncShim(w, d, root, dir, res, cfg) {
   function run(dir, F) {
     var code = [F.code.boot, F.code.config], resIds = Object.keys(F.res);
     var list = code.map(function (x) { return { url: new w.URL(root + x.f).href, b: x.b, must: true, c: CC }; })
-      .concat(resIds.map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; }));
-    if (!hasC) list = list.filter(function (x) { return x.must; }); // 没有 Cache Storage：只下代码，图边玩边下
+      .concat(resIds.filter(function (id) { return F.res[id].p; }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; }));
+    // 19-05：第二批（没标 p 的：别的场景背景、英雄帧和大图、BOSS、怪）进了游戏以后后台慢慢下（同时 2 个）；用到时游戏自己会先要那几张
+    var later = resIds.filter(function (id) { return !F.res[id].p; }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; });
+    if (!hasC) { list = list.filter(function (x) { return x.must; }); later = []; } // 没有 Cache Storage：只下代码，图边玩边下
     var all = list.reduce(function (a, x) { return a + (x.b || 0); }, 0), first = null;
     var io = {
       fetch: function (u, o) { return w.fetch(u, o); },
-      has: function (u) { if (!hasC) return false; var it = list.find(function (x) { return x.url === u; }); return cache(it.c).then(function (c) { return c.match(u); }).then(function (r) { return !!r; }); },
+      has: function (u) { if (!hasC) return false; var it = list.find(function (x) { return x.url === u; }) || later.find(function (x) { return x.url === u; }); return cache(it.c).then(function (c) { return c.match(u); }).then(function (r) { return !!r; }); },
       put: function (u, r) {
-        var it = list.find(function (x) { return x.url === u; });
+        var it = list.find(function (x) { return x.url === u; }) || later.find(function (x) { return x.url === u; });
         if (!hasC) { return r.clone().text().then(function (t) { it.text = t; }); }
         return cache(it.c).then(function (c) { return c.put(u, r.clone()); });
       },
       setTimeout: function (f, ms) { return w.setTimeout(f, ms); }, clearTimeout: function (t) { w.clearTimeout(t); },
+      conc: 16, // 19-05：第一批同时 16 个（github.io 是 HTTP/2，一条连接里并发；国内单个请求慢，多开几个省时间）
       onProgress: function (p) {
-        if (!p.total) return;
-        if (first === 'new') txt('下载资源 ' + mb(p.done) + ' / ' + mb(p.total) + ' MB');
-        else txt('下载更新 ' + mb(p.done) + ' / ' + mb(p.total) + ' MB');
-        bar(p.done / p.total);
+        if (!p.total && (first !== 'new' || !all)) return;
+        // 19-05 ⑥：第一次下（或下到一半关了再开）进度按第一批全部算、手机里已有的直接算进去，接着往上走；
+        //         只有真换了版本（缓存里有别的版本的代码）才写「下载更新」，只算这次要下的
+        if (first === 'new') { var tot = all, dn = all - p.total + p.done; txt('下载资源 ' + mb(dn) + ' / ' + mb(tot) + ' MB'); bar(dn / tot); }
+        else { txt('下载更新 ' + mb(p.done) + ' / ' + mb(p.total) + ' MB'); bar(p.done / p.total); }
       },
     };
     var offline = w.navigator && w.navigator.onLine === false;
@@ -235,8 +250,8 @@ function ncShim(w, d, root, dir, res, cfg) {
     // 加载页背景先下（一张图），下好马上换上，后面慢慢下的时候画面不是一片绿
     var bgF = F.res['assets/bg/load.webp'], sl0 = d.getElementById('screen-loading');
     var bgIt = bgF && list.find(function (x) { return x.url === new w.URL(root + bgF.f).href; });
-    var had = hasC ? cache(CR).then(function (c) { return c.keys(); }).then(function (k) { first = k.length ? 'upd' : 'new'; }, function () { first = 'new'; }) : Promise.resolve(first = 'new');
-    var first0 = bgIt ? had.then(function () { return ncDownload([bgIt], { fetch: io.fetch, has: io.has, put: io.put, setTimeout: io.setTimeout, clearTimeout: io.clearTimeout, retry: [1000] }); }).catch(function () {}) : Promise.resolve();
+    var had = hasC ? cache(CC).then(function (c) { return c.keys(); }).then(function (k) { first = k.some(function (x) { return x.url.indexOf(root + dir + '/') !== 0; }) ? 'upd' : 'new'; }, function () { first = 'new'; }) : Promise.resolve(first = 'new'); // 19-05 ⑥：缓存里有别的版本的代码 = 换版本
+    var first0 = bgIt ? had.then(function () { if (first !== 'new') return null; /* 换版本时背景图算进「下载更新」里一起下 */ return ncDownload([bgIt], { fetch: io.fetch, has: io.has, put: io.put, setTimeout: io.setTimeout, clearTimeout: io.clearTimeout, retry: [1000] }); }).catch(function () {}) : Promise.resolve();
     return had.then(function () { return first0; }).then(function () {
       if (sl0 && bgF) sl0.style.backgroundImage = 'url(' + root + bgF.f + ')';
       return pass(list);
@@ -255,6 +270,10 @@ function ncShim(w, d, root, dir, res, cfg) {
       var s = d.createElement('script'); s.type = 'module';
       s.src = w.URL.createObjectURL(new w.Blob([ts[0]], { type: 'text/javascript' }));
       d.body.appendChild(s);
+      // 第二批：进游戏 3 秒后开始，同时 2 个，进度不显示；断网不下
+      if (later.length && !offline) w.setTimeout(function () {
+        ncDownload(later, { fetch: io.fetch, has: io.has, put: io.put, setTimeout: io.setTimeout, clearTimeout: io.clearTimeout, conc: 2 }).then(function (r) { w.NC_LATER = { got: r.got, failed: r.failed.length, n: later.length }; });
+      }, 3000);
       // 清缓存：这一版用不到的图 / 音效、别的版本的代码
       if (hasC) {
         var keepR = {}; resIds.forEach(function (id) { keepR[new w.URL(root + F.res[id].f).href] = 1; });
@@ -274,7 +293,7 @@ function ncShim(w, d, root, dir, res, cfg) {
     });
   };
   start();
-})("v113");
+})("v114");
 </script>
 </body>
 </html>

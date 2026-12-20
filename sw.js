@@ -11,5 +11,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   const p = new URL(req.url).pathname;
-  if (/\/(res|v\d+)\//.test(p)) e.respondWith(caches.match(req.url, { ignoreSearch: true }).then((r) => r || fetch(req)));
+  if (/\/(res|v\d+)\//.test(p)) e.respondWith(caches.match(req.url, { ignoreSearch: true }).then((r) => r || fetch(req).then((x) => {
+    // res/ 名字带哈希、内容永远不变：游戏自己先要的图（第二批还没下到的）也存进缓存，下次不再下
+    if (x.ok && /\/res\//.test(p)) { const c = x.clone(); caches.open('nc-res').then((k) => k.put(req.url, c)); }
+    return x;
+  })));
 });
