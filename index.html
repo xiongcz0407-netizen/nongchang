@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<base id="nc-base" href="v119/">
+<base id="nc-base" href="v120/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="../assets/icon/favicon-16.png?v=112">
 <link rel="manifest" href="../manifest.json?v=112">
 <style>
-html, body { margin: 0; height: 100%; background: #14102a; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; min-height: 100lvh; background: #14102a; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 /* 19-02：图片 / 画面都不能选中、不能长按存图（Arvin 12-20 01:07）；输入框例外，不然 iPhone 打不了字 */
 html, body, img, canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
 #cv { touch-action: none; }
@@ -293,7 +293,7 @@ function ncShim(w, d, root, dir, res, cfg) {
     });
   };
   start();
-})("v119");
+})("v120");
 </script>
 </body>
 </html>
