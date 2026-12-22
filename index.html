@@ -2,18 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<base id="nc-base" href="v126/">
+<base id="nc-base" href="v200/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="疯狂农场主">
+<meta name="apple-mobile-web-app-title" content="疯了水中岛">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2b2350">
-<title>疯狂农场主</title>
-<link rel="apple-touch-icon" sizes="180x180" href="../assets/icon/apple-touch-icon.png?v=112">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon/favicon-32.png?v=112">
-<link rel="icon" type="image/png" sizes="16x16" href="../assets/icon/favicon-16.png?v=112">
-<link rel="manifest" href="../manifest.json?v=112">
+<title>疯了水中岛</title>
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icon/apple-touch-icon.png?v=201">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon/favicon-32.png?v=201">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/icon/favicon-16.png?v=201">
+<link rel="manifest" href="../manifest.json?v=201">
 <style>
 html, body { margin: 0; height: 100%; min-height: 100lvh; background: #14102a; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 /* 19-02：图片 / 画面都不能选中、不能长按存图（Arvin 12-20 01:07）；输入框例外，不然 iPhone 打不了字 */
@@ -26,15 +26,14 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
 #cv { display: block; position: absolute; left: 0; top: 0; }
 /* 加载页（1-05）：结构和样式都在这里，打开就出来，不等游戏代码 */
 #screen-loading { position: absolute; inset: 0; z-index: 50; color: #fff; text-align: center; transition: opacity .6s;
-  background: #5aa83c none center / cover no-repeat; } /* 13-06 加载页出图（开发1 并时换上） */
+  background: #16545f none center / cover no-repeat; }
 #screen-loading.out { opacity: 0; pointer-events: none; }
-#screen-loading .bt-hill { display: none; position: absolute; left: -10%; right: -10%; top: 47%; height: 30%; border-radius: 50% 50% 0 0; background: #6cbf48; box-shadow: inset 0 10px 0 #84d35c; }
-#screen-loading .bt-name { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 15%); }
-#screen-loading .bt-name b { display: block; font-size: 46px; font-weight: 900; letter-spacing: 6px; color: #fff; -webkit-text-stroke: 2px #3b2a6b; text-shadow: 0 4px 0 #3b2a6b, 0 8px 18px rgba(40,20,80,.45); }
-#screen-loading .bt-sub { margin-top: 10px; font-size: 15px; letter-spacing: 4px; color: #3b2a6b; font-weight: 700; }
-#screen-loading .bt-low { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
+#screen-loading .bt-name { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 3.2%); }
+#screen-loading .bt-name img { width: 80%; max-width: 380px; display: inline-block; animation: bttitle 3.2s ease-in-out infinite; }
+@keyframes bttitle { 0%, 100% { transform: translateY(0) rotate(-.6deg) } 50% { transform: translateY(-5px) rotate(.6deg) } }
+#screen-loading .bt-low { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 7.5%); }
 #screen-loading .bt-bar { margin: 0 auto; width: 72%; height: 16px; border-radius: 9px; background: #2b2350; border: 3px solid #fff; overflow: hidden; box-shadow: 0 3px 0 #3b2a6b; }
-#screen-loading .bt-fill { width: 0; height: 100%; background: linear-gradient(180deg, #ffe066, #ffb020); transition: width .2s; }
+#screen-loading .bt-fill { width: 0; height: 100%; background: linear-gradient(180deg, #f7cf72, #e59a3a); transition: width .2s; }
 #screen-loading .bt-txt { margin-top: 12px; font-size: 15px; font-weight: 700; text-shadow: 0 1px 3px #2b2350; }
 #screen-loading .bt-txt small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; opacity: .9; }
 #screen-loading .bt-go { display: none; margin: 0 auto; font-size: 26px; letter-spacing: 4px; font-weight: 900; color: #fff; -webkit-text-stroke: 1.5px #2b2350; paint-order: stroke fill; text-shadow: 0 3px 0 #2b2350, 0 0 12px rgba(43,35,80,.6); animation: btbreath 1.6s ease-in-out infinite; }
@@ -58,7 +57,7 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
 #screen-loading button:disabled { filter: grayscale(.8); }
 /* 17-01 有新版本：顶上一条，点了刷新（不点也能玩） */
 #nc-update { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; top: calc(env(safe-area-inset-top, 0px) + 96px); z-index: 95; padding: 8px 18px; border-radius: 20px; border: 3px solid #2b2350; background: linear-gradient(180deg, #ffe066, #ffb020); color: #5a3a00; font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 0 #2b2350, 0 6px 16px rgba(0,0,0,.35); cursor: pointer; animation: btbreath 1.6s ease-in-out infinite; }
-#nc-cloud { position: absolute; left: 50%; transform: translateX(-50%); top: 70px; z-index: 80; padding: 2px 10px; border-radius: 10px; background: rgba(43,35,80,.85); white-space: nowrap; font-size: 11px; color: #ffe066; pointer-events: none; }
+#szd-cloud { position: absolute; left: 50%; transform: translateX(-50%); top: 70px; z-index: 80; padding: 2px 10px; border-radius: 10px; background: rgba(43,35,80,.85); white-space: nowrap; font-size: 11px; color: #ffe066; pointer-events: none; }
 /* 调试面板（?debug） */
 .dbg-btn { position: absolute; left: 6px; top: 40%; z-index: 90; width: 34px; height: 34px; border-radius: 17px; border: 2px solid #fff; background: rgba(200,40,60,.85); color: #fff; font-size: 15px; font-weight: 700; }
 .dbg-panel { position: absolute; left: 6px; right: 6px; top: 12%; max-height: 70%; overflow: auto; z-index: 91; background: rgba(20,16,42,.95); color: #fff; border: 2px solid #8a6cff; border-radius: 12px; padding: 8px 10px; font-size: 13px; }
@@ -84,12 +83,11 @@ body.desktop #phone { border-radius: 18px; box-shadow: 0 0 0 6px #2b2350, 0 10px
 <div id="phone">
   <canvas id="cv"></canvas>
   <div id="screen-loading">
-    <div class="bt-hill"></div>
-    <div class="bt-name"><b>疯狂农场主</b><div class="bt-sub">种地 · 做饭 · 养英雄</div></div>
+    <div class="bt-name"><img alt="疯了水中岛" draggable="false"></div>
     <div class="bt-low">
       <div class="bt-bar"><div class="bt-fill"></div></div>
-      <div class="bt-txt">翻土…</div>
-      <div class="bt-go">点一下，开始种地</div>
+      <div class="bt-txt">下锚…</div>
+      <div class="bt-go">点一下，出海</div>
     </div>
     <div class="bt-card"></div>
     <div class="load-ver"></div>
@@ -212,7 +210,7 @@ function ncShim(w, d, root, dir, res, cfg) {
     var list = code.map(function (x) { return { url: new w.URL(root + x.f).href, b: x.b, must: true, c: CC }; })
       .concat(resIds.filter(function (id) { return F.res[id].p; }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; }));
     // 19-05：第二批（没标 p 的：别的场景背景、英雄帧和大图、BOSS、怪）进了游戏以后后台慢慢下（同时 2 个）；用到时游戏自己会先要那几张
-    var later = resIds.filter(function (id) { return !F.res[id].p; }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; });
+    var later = resIds.filter(function (id) { return !F.res[id].p; }).sort(function (a, b) { return (F.res[a].o || 0) - (F.res[b].o || 0); }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; });
     if (!hasC) { list = list.filter(function (x) { return x.must; }); later = []; } // 没有 Cache Storage：只下代码，图边玩边下
     var all = list.reduce(function (a, x) { return a + (x.b || 0); }, 0), first = null;
     var io = {
@@ -248,12 +246,13 @@ function ncShim(w, d, root, dir, res, cfg) {
       });
     };
     // 加载页背景先下（一张图），下好马上换上，后面慢慢下的时候画面不是一片绿
-    var bgF = F.res['assets/bg/load.webp'], sl0 = d.getElementById('screen-loading');
+    var BG = F.bg || 'assets/bg/load.webp', bgF = F.res[BG], sl0 = d.getElementById('screen-loading');
     var bgIt = bgF && list.find(function (x) { return x.url === new w.URL(root + bgF.f).href; });
     var had = hasC ? cache(CC).then(function (c) { return c.keys(); }).then(function (k) { first = k.some(function (x) { return x.url.indexOf(root + dir + '/') !== 0; }) ? 'upd' : 'new'; }, function () { first = 'new'; }) : Promise.resolve(first = 'new'); // 19-05 ⑥：缓存里有别的版本的代码 = 换版本
     var first0 = bgIt ? had.then(function () { if (first !== 'new') return null; /* 换版本时背景图算进「下载更新」里一起下 */ return ncDownload([bgIt], { fetch: io.fetch, has: io.has, put: io.put, setTimeout: io.setTimeout, clearTimeout: io.clearTimeout, retry: [1000] }); }).catch(function () {}) : Promise.resolve();
     return had.then(function () { return first0; }).then(function () {
       if (sl0 && bgF) sl0.style.backgroundImage = 'url(' + root + bgF.f + ')';
+      var ti = F.title && F.res[F.title], im = ti && d.querySelector('.bt-name img'); if (im) im.src = root + ti.f; // 标题字
       return pass(list);
     }).then(function () {
       var bootIt = list[0], cfgIt = list[1];
@@ -263,17 +262,23 @@ function ncShim(w, d, root, dir, res, cfg) {
       w.NC_CFG = cfg; w.NC_DIR = dir; w.NC_FILES = F;
       var b = d.getElementById('nc-base'); if (b) b.setAttribute('href', dir + '/');
       ncShim(w, d, root, dir, F.res, cfg);
-      var sl = d.getElementById('screen-loading'), bg = F.res['assets/bg/load.webp'];
+      var sl = d.getElementById('screen-loading'), bg = F.res[BG];
       if (sl && bg) sl.style.backgroundImage = 'url(' + root + bg.f + ')';
-      txt('翻土…'); bar(0);
+      txt(F.go || '翻土…'); bar(0);
       w.NC_READY = true;
       var s = d.createElement('script'); s.type = 'module';
       s.src = w.URL.createObjectURL(new w.Blob([ts[0]], { type: 'text/javascript' }));
       d.body.appendChild(s);
-      // 第二批：进游戏 3 秒后开始，同时 2 个，进度不显示；断网不下
-      if (later.length && !offline) w.setTimeout(function () {
-        ncDownload(later, { fetch: io.fetch, has: io.has, put: io.put, setTimeout: io.setTimeout, clearTimeout: io.clearTimeout, conc: 2 }).then(function (r) { w.NC_LATER = { got: r.got, failed: r.failed.length, n: later.length }; });
-      }, 3000);
+      // 第二批：进游戏 3 秒后开始，按解锁顺序，同时 4 个；断网不下。w.NC_LATER = { n, doneN, b, done, run, end, fast() }：设置里「一次下完全部」点 fast()，改成同时 12 个，马上开始
+      var L = w.NC_LATER = { n: later.length, doneN: 0, b: later.reduce(function (a, x) { return a + (x.b || 0); }, 0), done: 0, run: false, end: !later.length, failed: 0 }, lio = { fetch: io.fetch, has: io.has, put: io.put, setTimeout: io.setTimeout, clearTimeout: io.clearTimeout };
+      var q = later.slice(), alive = 0, want = 4;
+      var mark = function (it, ok) { if (ok) { L.doneN++; L.done += it.b || 0; } else L.failed++; };
+      var pump = function () {
+        L.run = q.length + alive > 0; if (!L.run) { L.end = !L.failed; return; }
+        while (alive < want && q.length) (function (it) { alive++; ncDownload([it], Object.assign({ conc: 1 }, lio)).then(function (r) { mark(it, r.ok && !r.failed.length); }, function () { mark(it, false); }).then(function () { alive--; pump(); }); })(q.shift());
+      };
+      L.fast = function () { want = 12; if (!L.run && L.failed) { q = later.slice(); L.doneN = 0; L.done = 0; L.failed = 0; L.end = false; } pump(); };
+      if (later.length && !offline) w.setTimeout(pump, 3000);
       // 清缓存：这一版用不到的图 / 音效、别的版本的代码
       if (hasC) {
         var keepR = {}; resIds.forEach(function (id) { keepR[new w.URL(root + F.res[id].f).href] = 1; });
@@ -293,7 +298,7 @@ function ncShim(w, d, root, dir, res, cfg) {
     });
   };
   start();
-})("v126");
+})("v200");
 </script>
 </body>
 </html>
