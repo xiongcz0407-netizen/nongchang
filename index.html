@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<base id="nc-base" href="v208/">
+<base id="nc-base" href="v209/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -210,7 +210,9 @@ function ncShim(w, d, root, dir, res, cfg) {
     var list = code.map(function (x) { return { url: new w.URL(root + x.f).href, b: x.b, must: true, c: CC }; })
       .concat(resIds.filter(function (id) { return F.res[id].p; }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; }));
     // 19-05：第二批（没标 p 的：别的场景背景、英雄帧和大图、BOSS、怪）进了游戏以后后台慢慢下（同时 2 个）；用到时游戏自己会先要那几张
-    var later = resIds.filter(function (id) { return !F.res[id].p; }).sort(function (a, b) { return (F.res[a].o || 0) - (F.res[b].o || 0); }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; });
+    // 每月活动的图（标了 m = 几月）：只下当月的；月底前 3 天把下个月的也悄悄下好。按温哥华时间（全年 -7）
+    var day = (w.Date ? w.Date.now() : Date.now()) - 7 * 3600000, mon = function (t) { return new Date(t).getUTCMonth() + 1; }, m0 = mon(day), m1 = mon(day + 3 * 86400000);
+    var later = resIds.filter(function (id) { var r = F.res[id]; return !r.p && (!r.m || r.m === m0 || r.m === m1); }).sort(function (a, b) { return (F.res[a].o || (F.res[a].m ? 1e4 : 0)) - (F.res[b].o || (F.res[b].m ? 1e4 : 0)); }).map(function (id) { return { url: new w.URL(root + F.res[id].f).href, b: F.res[id].b, must: false, c: CR }; });
     if (!hasC) { list = list.filter(function (x) { return x.must; }); later = []; } // 没有 Cache Storage：只下代码，图边玩边下
     var all = list.reduce(function (a, x) { return a + (x.b || 0); }, 0), first = null;
     var io = {
@@ -298,7 +300,7 @@ function ncShim(w, d, root, dir, res, cfg) {
     });
   };
   start();
-})("v208");
+})("v209");
 </script>
 </body>
 </html>
