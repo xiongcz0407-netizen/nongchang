@@ -1,0 +1,22 @@
+# 城战通知：每晚 19:50（温哥华，全年 UTC-7）给开了通知的 iPhone 发一条。
+# GitHub 的定时会晚，所以提前一个多小时启动，跑起来以后自己等到点；第二个是备用，发过了就不再发。
+name: 城战通知
+on:
+  schedule:
+    - cron: '43 1 * * *'
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      test: { description: '马上发一条测试通知', type: boolean, default: true }
+permissions: { contents: read }
+concurrency: { group: war-push, cancel-in-progress: false }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/push/send.mjs
+        env:
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          TEST: ${{ inputs.test || false }}
